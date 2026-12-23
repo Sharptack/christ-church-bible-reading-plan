@@ -1,16 +1,16 @@
 # One Story reading plan, Christ Church
 
-A web page where people sign in with their email, check off the year's readings (Old Testament, Psalms, New Testament, or any mix), see how the church is doing, talk about the readings, and get a weekly email.
+A web page where people sign in with their email, check off the year's readings (Old Testament, Psalms, New Testament, or any mix), and watch the church's window fill with light. Discussion happens in Church Center, and the weekly email goes out from Planning Center.
 
-- **`demo.html`** is for showing people. It has sample people and saves only in that browser.
+- **`demo.html`** is for showing people. It has sample readers and saves only in that browser.
 - **`index.html`** is the real one. It is connected to the church's Supabase project.
 
 | File | What it is |
 |---|---|
 | `reading-plan.js` | The whole app. This is the one file the church website needs. |
-| `content/` | The 2027 plan, the welcome letter, and draft introductions to all 66 books |
+| `content/` | The 2027 plan and the welcome letter |
 | `demo-data.js` | The same content, packaged for the demo |
-| `supabase/` | Database setup, the weekly email function, and its schedule |
+| `supabase/` | Database setup. `2026-12-simplify.sql` was a one-time change to the live project. |
 | `tools/build.mjs`, `tests/` | For whoever maintains the code |
 
 ## Put it online
@@ -32,29 +32,21 @@ The database is ready and holds the 2027 plan. Sign-in codes go out by email, an
    ```
 3. **The limits.** Under **Authentication > URL Configuration**, set the Site URL to the real address above. Under **Authentication > Rate Limits**, raise the email limit. It starts at 30 an hour, too few for a Sunday announcement.
 
-## Codes
+## The invite code
 
-There are two codes, in the `settings` table in Supabase:
+Anyone can ask for a sign-in code, so the invite code is what keeps strangers out. It is `invite_code` in the `settings` table in Supabase. To change it, edit it there.
 
-- `join_code`: everyone needs it once. Put it on the end of the link so nobody has to type it: `.../?join=CODE`
-- `leader_code`: gives the Manage tab. Use it instead of the church code when you join, or later under your name > "Are you a leader?" Only give it to people who should be able to change the plan and delete posts.
+Put it on the end of the address so nobody has to type it: `.../?invite=CODE`. Send that link only to your people: a church email, a text, or a QR code in the bulletin. Anyone who arrives without it is asked for the code.
 
-To change one, edit it in the table.
+The button on the public website should use the plain address, without the code. Otherwise anyone who clicks it can join.
 
-## Weekly email
+## Church Center
 
-It builds itself: the readings each person chose, introductions to any books starting that week, and the chapter count. On the Manage tab a leader can add a note, a question, or a link to a clip, and see a preview.
+To put a "Talk about it" link on the Today page, add `church-center-url="https://...churchcenter.com/..."` to the tag in `index.html` (or set `churchCenterUrl` at the top of `reading-plan.js`). Without it, the link is hidden.
 
-To turn it on:
-1. In Supabase under **Edge Functions > Secrets**, add `RESEND_API_KEY`, `EMAIL_FROM` (such as `One Story <reading@your-domain>`) and `SITE_URL` (the real address above).
-2. On the Manage tab, press **Send me a test**.
-3. When it arrives, put your project id in `supabase/weekly-email-schedule.sql` and run it in the SQL Editor. It goes out on Sunday afternoons.
+## The welcome letter
 
-Resend's free plan has a daily sending limit. If more people sign up than it allows, you will need a paid plan.
-
-## Book introductions
-
-The 66 introductions are drafts. Readers see each one only after a leader approves or edits it on the Helps tab. The welcome letter works the same way. Any introduction can have a link to a short clip.
+It is the `Welcome` row in the `intros` table, and shows on the Today page, closed until someone opens it. Edit it in Supabase under **Table Editor > intros**. The same table has room for book introductions in a later year: one row per book (such as `Genesis`), with `reviewed` turned on when it is ready.
 
 ## Put it on the church website (Wix)
 
@@ -70,14 +62,13 @@ Don't use Wix's "Embed HTML" box. It puts the page in an iframe, and Safari limi
 
 ## Next year
 
-Make a spreadsheet with the columns Date, Old Testament, Psalms, New Testament and Note. On the Manage tab, paste it or upload it as a CSV, check the preview, and press **Use this plan**. Then change `planTitle` at the top of `reading-plan.js`.
+Make a spreadsheet with the same columns as `content/one-story-2027.csv`: Date (as 2028-01-01), Old Testament, Psalms, New Testament and Note. Save it as CSV in `content/`, run `node tools/plan-sql.mjs content/one-story-2028.csv > plan.sql`, and paste `plan.sql` into the Supabase SQL Editor. Check marks are kept by date, so last year's simply stop counting. Then change `planTitle` at the top of `reading-plan.js`, and the welcome letter.
 
 ## Looking after it
 
-- Leaders can delete any post or reply.
-- To remove someone, delete them in Supabase under **Authentication > Users**. Their posts and check marks go too. Change the church code as well, or they can rejoin.
+- To remove someone, delete them in Supabase under **Authentication > Users**. Their check marks go too. Change the invite code as well, or they can rejoin.
 - The `supabase-key` in `index.html` is the publishable key, which is meant to be public. Never put the secret key in this repository.
 
 ## For developers
 
-`npm install`, then `npm test` (needs Google Chrome). After editing `content/` or the shared part of `reading-plan.js`, run `npm run build`, and redeploy the `weekly-email` function if `compose.js` changed. `supabase/setup.sql` recreates the database from scratch.
+`npm install`, then `npm test` (needs Google Chrome). After editing `content/`, run `npm run build`. `supabase/setup.sql` recreates the database from scratch.
