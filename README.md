@@ -15,10 +15,10 @@ A web page where people sign in with their email, check off the year's readings 
 
 ## Put it online
 
-On GitHub: **Settings > Pages > Deploy from a branch > main, / (root)**. After a minute or two:
+It is on Netlify, which publishes every push to `main` on GitHub within a minute or two:
 
-- Demo: https://sharptack.github.io/christ-church-bible-reading-plan/demo.html
-- Real: https://sharptack.github.io/christ-church-bible-reading-plan/
+- Demo: https://glowing-froyo-0b62d8.netlify.app/demo.html
+- Real: https://glowing-froyo-0b62d8.netlify.app/
 
 ## Before real people can sign in
 
@@ -54,7 +54,7 @@ It is the `Welcome` row in the `intros` table, and shows on the Today page, clos
 
 **Inside a page:** this needs a Wix Premium plan with a connected domain and no Wix ads.
 1. In the editor, add a **Custom Element** and choose **Server URL**.
-2. URL: `https://sharptack.github.io/christ-church-bible-reading-plan/reading-plan.js`
+2. URL: `https://glowing-froyo-0b62d8.netlify.app/reading-plan.js`
 3. Tag name: `church-reading-plan`
 4. Attributes: copy `supabase-url` and `supabase-key` from `index.html`, and add `logo` = `off`, since the site already shows it.
 
