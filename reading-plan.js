@@ -35,7 +35,12 @@ const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/
 const FONTS = 'https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap';
 const HERE = document.currentScript?.src || '';
 
-const TRACKS = [{id: 'ot', name: 'Old Testament'}, {id: 'ps', name: 'Psalms'}, {id: 'nt', name: 'New Testament'}];
+// The three columns of the printed plan. The middle one is a psalm on Monday, Wednesday and Friday, and Proverbs on Tuesday and Thursday.
+const TRACKS = [
+  {id: 'ot', name: 'Old Testament', about: 'About three chapters each weekday.'},
+  {id: 'ps', name: 'Psalms and Proverbs', about: 'A psalm on Monday, Wednesday and Friday, and a few verses of Proverbs on Tuesday and Thursday.'},
+  {id: 'nt', name: 'New Testament', about: 'One chapter each weekday.'},
+];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -46,11 +51,11 @@ const fmt = (s, o) => toDate(s).toLocaleDateString('en-US', o);
 const longDay = s => fmt(s, {weekday: 'long', month: 'long', day: 'numeric'});
 const shortDay = s => fmt(s, {month: 'short', day: 'numeric'});
 const plural = (n, one, many = one + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
-const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 const passages = reading => reading.split(';').map(s => s.trim()).filter(Boolean);
 const bookOf = p => { const b = (p.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z ]*?)(?=\s*\d|$)/) || [, p])[1].trim(); return b === 'Psalm' ? 'Psalms' : b; };
-const chapters = reading => passages(reading).reduce((n, p) => { const m = p.match(/(\d+)\s*[-–]\s*(\d+)$/); return n + (m ? m[2] - m[1] + 1 : 1); }, 0);
-const tracksName = t => t.length === TRACKS.length ? 'Whole Bible' : list(TRACKS.filter(x => t.includes(x.id)).map(x => x.name));
+// "Genesis 4-7" is 4 chapters. "Proverbs 1:1-7" is verses of one chapter, so it counts as 1.
+const chapters = reading => passages(reading).reduce((n, p) => { const m = !p.includes(':') && p.match(/(\d+)\s*[-–]\s*(\d+)$/); return n + (m ? m[2] - m[1] + 1 : 1); }, 0);
+const tracksName = t => t.length === TRACKS.length ? 'The Whole Bible' : TRACKS.filter(x => t.includes(x.id)).map(x => x.name).join(' plus ');
 
 const keep = {   // browser storage that never throws
   get(k, area = 'localStorage') { try { return JSON.parse(window[area].getItem(k)); } catch { return null; } },
@@ -197,8 +202,8 @@ nav{display:flex;gap:0 26px;flex-wrap:wrap}nav button{min-height:46px;border-bot
 .day button{display:flex;gap:12px;align-items:center;text-align:left;min-height:48px;line-height:1.3}.day.heads{font-size:15px;font-weight:600;color:var(--soft)}
 form,.form{display:grid;gap:14px;max-width:640px}label{display:grid;gap:5px;font-weight:600;font-size:15px}fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}legend{font-weight:600;font-size:15px;padding:0}
 input:not([type=checkbox]),select{width:100%;min-height:48px;padding:10px 12px;font-size:17px;font-weight:400;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
-.tick{display:flex;gap:12px;align-items:center;font-weight:400;font-size:16px;min-height:44px}.tick input{width:24px;height:24px;flex:none;accent-color:#7d55a3}
-.pre{white-space:pre-wrap}
+.tick{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;min-height:44px;padding:6px 0}.tick input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:#7d55a3}.tick .about{display:block;line-height:1.4}
+.pre{white-space:pre-wrap}details>div h3{margin-top:14px}blockquote{margin:0;padding-left:18px;border-left:3px solid var(--line);font-style:italic}
 .helps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}.help{background:var(--tint);border-radius:6px;padding:20px;display:grid;gap:8px;align-content:start;justify-items:start}
 details{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex;align-items:center;gap:12px;cursor:pointer;font:400 20px/1.2 var(--serif);color:var(--go);list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'+';font:400 26px/1 'Open Sans',sans-serif;width:18px}details[open]>summary::before{content:'–'}details>div{padding:0 0 18px 30px;display:grid;gap:10px;max-width:72ch}
 .nums{display:flex;flex-wrap:wrap;gap:16px 36px}.nums div{font-size:15px;color:#efe5f3}.nums b{display:block;font:400 42px/1 var(--serif);color:#fff}
@@ -213,7 +218,9 @@ details{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex
 const TICK = '<span class="box" aria-hidden="true"><svg viewBox="0 0 18 18"><path d="M3 9.5 7.2 14 15 4.5" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 const VERSIONS = ['ESV', 'NIV', 'NLT', 'CSB', 'NKJV', 'KJV', 'NASB'];
 const CSS_escape = s => s.replace(/["\\]/g, '\\$&');
-const paras = s => s.trim().split(/\n\s*\n/).map(x => `<p class="pre">${esc(x)}</p>`).join('');
+// The welcome letter: blank lines between paragraphs. A line starting "## " is a heading; lines starting "> " are a quotation.
+const paras = s => s.trim().split(/\n\s*\n/).map(x => x.startsWith('## ') ? `<h3>${esc(x.slice(3))}</h3>`
+  : /^>/.test(x) ? `<blockquote class="pre">${esc(x.replace(/^> ?/gm, ''))}</blockquote>` : `<p class="pre">${esc(x)}</p>`).join('');
 const web = u => /^https:\/\//i.test(u || '');
 
 /* ======================================================================
@@ -280,7 +287,7 @@ class ReadingPlan extends HTMLElement {
   }
   demoBar() { return this.store.demo ? `<div class="demo"><div class="in"><span>Demo: the other readers are samples.</span><label>Pretend today is <input type="date" id="demo-day" value="${this.today}"></label></div></div>` : ''; }
   brand() { return this.cfg.logo === 'off' ? `<b>${esc(this.cfg.planTitle)}</b>` : LOGO; }
-  trackBoxes(id, on) { return `<fieldset><legend>What would you like to read?</legend>${TRACKS.map(t => `<label class="tick"><input type="checkbox" id="${id}-${t.id}" ${on.includes(t.id) ? 'checked' : ''}>${t.name}</label>`).join('')}</fieldset>`; }
+  trackBoxes(id, on) { return `<fieldset><legend>Choose your track</legend><p class="small">Check all three to read the whole Bible, or any one or two. You can switch tracks at any point in the year.</p>${TRACKS.map(t => `<label class="tick"><input type="checkbox" id="${id}-${t.id}" ${on.includes(t.id) ? 'checked' : ''}><span><b>${t.name}</b><span class="small about">${t.about}</span></span></label>`).join('')}</fieldset>`; }
   pickedTracks(id) { const t = TRACKS.filter(x => this.root.getElementById(`${id}-${x.id}`).checked).map(x => x.id); if (!t.length) throw new Error('Choose at least one thing to read.'); return t; }
   signIn() {
     const {step, error} = this.ui, demo = this.store.demo, err = error ? `<p class="bad" role="alert">${esc(error)}</p>` : '';

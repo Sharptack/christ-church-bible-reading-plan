@@ -1,6 +1,6 @@
 // Turns a year's plan into SQL to paste into the Supabase SQL Editor. It replaces the whole plan in one step.
 //   node tools/plan-sql.mjs content/one-story-2028.csv > plan.sql
-// The file needs the same columns as content/one-story-2027.csv: Date (2028-01-01), Old Testament, Psalms, New Testament, Note.
+// The file needs the same columns as content/one-story-2027.csv: Date (2028-01-01), Old Testament, Psalms and Proverbs, New Testament, Note.
 import fs from 'node:fs';
 const q = s => `'${(s || '').trim().replace(/'/g, "''")}'`;
 const [, ...lines] = fs.readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/);

@@ -1,6 +1,6 @@
 # One Story reading plan, Christ Church
 
-A web page where people sign in with their email, check off the year's readings (Old Testament, Psalms, New Testament, or any mix), and watch the church's window fill with light. Discussion happens in Church Center, and the weekly email goes out from Planning Center.
+A web page where people sign in with their email, check off the year's readings (Old Testament, Psalms and Proverbs, New Testament, or any mix), and watch the church's window fill with light. Discussion happens in Church Center, and the weekly email goes out from Planning Center.
 
 - **`demo.html`** is for showing people. It has sample readers and saves only in that browser.
 - **`index.html`** is the real one. It is connected to the church's Supabase project.
@@ -62,7 +62,7 @@ Don't use Wix's "Embed HTML" box. It puts the page in an iframe, and Safari limi
 
 ## Next year
 
-Make a spreadsheet with the same columns as `content/one-story-2027.csv`: Date (as 2028-01-01), Old Testament, Psalms, New Testament and Note. Save it as CSV in `content/`, run `node tools/plan-sql.mjs content/one-story-2028.csv > plan.sql`, and paste `plan.sql` into the Supabase SQL Editor. Check marks are kept by date, so last year's simply stop counting. Then change `planTitle` at the top of `reading-plan.js`, and the welcome letter.
+Make a spreadsheet with the same columns as `content/one-story-2027.csv`: Date (as 2028-01-01), Old Testament, Psalms and Proverbs, New Testament and Note. Write book names in full (Proverbs 1:1-7, not Prov 1:1-7) so the Read links and finished-book count work. Save it as CSV in `content/`, run `node tools/plan-sql.mjs content/one-story-2028.csv > plan.sql`, and paste `plan.sql` into the Supabase SQL Editor. Check marks are kept by date, so last year's simply stop counting. Then change `planTitle` at the top of `reading-plan.js`, and the welcome letter.
 
 ## Looking after it
 

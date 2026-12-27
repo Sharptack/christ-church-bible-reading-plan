@@ -18,7 +18,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-05",
    "ot": "Genesis 8-11",
-   "ps": "",
+   "ps": "Proverbs 1:1-7",
    "nt": "Matthew 3",
    "note": ""
   },
@@ -32,7 +32,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-07",
    "ot": "Genesis 16-18",
-   "ps": "",
+   "ps": "Proverbs 1:8-19",
    "nt": "Matthew 5",
    "note": ""
   },
@@ -53,7 +53,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-12",
    "ot": "Genesis 25-26",
-   "ps": "",
+   "ps": "Proverbs 1:20-33",
    "nt": "Matthew 8",
    "note": ""
   },
@@ -67,7 +67,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-14",
    "ot": "Genesis 30-31",
-   "ps": "",
+   "ps": "Proverbs 2:1-11",
    "nt": "Matthew 10",
    "note": ""
   },
@@ -88,7 +88,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-19",
    "ot": "Genesis 37-39",
-   "ps": "",
+   "ps": "Proverbs 2:12-22",
    "nt": "Matthew 13",
    "note": ""
   },
@@ -102,7 +102,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-21",
    "ot": "Genesis 42-44",
-   "ps": "",
+   "ps": "Proverbs 3:1-12",
    "nt": "Matthew 15",
    "note": ""
   },
@@ -123,7 +123,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-26",
    "ot": "Genesis 50; Exodus 1-3",
-   "ps": "",
+   "ps": "Proverbs 3:13-20",
    "nt": "Matthew 18",
    "note": ""
   },
@@ -137,7 +137,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-01-28",
    "ot": "Exodus 7-8",
-   "ps": "",
+   "ps": "Proverbs 3:21-35",
    "nt": "Matthew 20",
    "note": ""
   },
@@ -158,7 +158,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-02",
    "ot": "Exodus 14-16",
-   "ps": "",
+   "ps": "Proverbs 4:1-9",
    "nt": "Matthew 23",
    "note": ""
   },
@@ -172,7 +172,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-04",
    "ot": "Exodus 21-22",
-   "ps": "",
+   "ps": "Proverbs 4:10-19",
    "nt": "Matthew 25",
    "note": ""
   },
@@ -193,7 +193,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-09",
    "ot": "Exodus 29-30",
-   "ps": "",
+   "ps": "Proverbs 4:20-27",
    "nt": "Matthew 28",
    "note": ""
   },
@@ -207,7 +207,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-11",
    "ot": "Exodus 33-35",
-   "ps": "",
+   "ps": "Proverbs 5:1-14",
    "nt": "Hebrews 2",
    "note": ""
   },
@@ -228,7 +228,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-16",
    "ot": "Leviticus 1-4",
-   "ps": "",
+   "ps": "Proverbs 5:15-23",
    "nt": "Hebrews 5",
    "note": ""
   },
@@ -242,7 +242,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-18",
    "ot": "Leviticus 7-9",
-   "ps": "",
+   "ps": "Proverbs 6:1-5",
    "nt": "Hebrews 7",
    "note": ""
   },
@@ -263,7 +263,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-23",
    "ot": "Leviticus 14-15",
-   "ps": "",
+   "ps": "Proverbs 6:6-11",
    "nt": "Hebrews 10",
    "note": ""
   },
@@ -277,7 +277,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-02-25",
    "ot": "Leviticus 19-20",
-   "ps": "",
+   "ps": "Proverbs 6:12-19",
    "nt": "Hebrews 12",
    "note": ""
   },
@@ -298,7 +298,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-02",
    "ot": "Leviticus 26-27",
-   "ps": "",
+   "ps": "Proverbs 6:20-35",
    "nt": "James 2",
    "note": ""
   },
@@ -312,7 +312,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-04",
    "ot": "Numbers 3-4",
-   "ps": "",
+   "ps": "Proverbs 7:1-5",
    "nt": "James 4",
    "note": ""
   },
@@ -333,7 +333,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-09",
    "ot": "Numbers 8-10",
-   "ps": "",
+   "ps": "Proverbs 7:6-27",
    "nt": "Mark 2",
    "note": ""
   },
@@ -347,7 +347,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-11",
    "ot": "Numbers 14-15",
-   "ps": "",
+   "ps": "Proverbs 8:1-11",
    "nt": "Mark 4",
    "note": ""
   },
@@ -368,7 +368,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-16",
    "ot": "Numbers 21-22",
-   "ps": "",
+   "ps": "Proverbs 8:12-21",
    "nt": "Mark 7",
    "note": ""
   },
@@ -382,7 +382,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-18",
    "ot": "Numbers 26-28",
-   "ps": "",
+   "ps": "Proverbs 8:22-31",
    "nt": "Mark 9",
    "note": ""
   },
@@ -403,7 +403,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-23",
    "ot": "Numbers 33-35",
-   "ps": "",
+   "ps": "Proverbs 8:32-36",
    "nt": "Mark 12",
    "note": ""
   },
@@ -417,7 +417,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-25",
    "ot": "Deuteronomy 2-4",
-   "ps": "",
+   "ps": "Proverbs 9:1-6",
    "nt": "Mark 14",
    "note": "Maundy Thursday. Mark 14 takes us to the Last Supper and Gethsemane."
   },
@@ -438,7 +438,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-03-30",
    "ot": "Deuteronomy 10-11",
-   "ps": "",
+   "ps": "Proverbs 9:7-12",
    "nt": "1 Peter 1",
    "note": ""
   },
@@ -452,7 +452,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-01",
    "ot": "Deuteronomy 15-17",
-   "ps": "",
+   "ps": "Proverbs 9:13-18",
    "nt": "1 Peter 3",
    "note": ""
   },
@@ -473,7 +473,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-06",
    "ot": "Deuteronomy 24-26",
-   "ps": "",
+   "ps": "Proverbs 10:1-5",
    "nt": "2 Peter 1",
    "note": ""
   },
@@ -487,7 +487,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-08",
    "ot": "Deuteronomy 29-30",
-   "ps": "",
+   "ps": "Proverbs 10:6-12",
    "nt": "2 Peter 3",
    "note": ""
   },
@@ -508,7 +508,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-13",
    "ot": "Joshua 3-5",
-   "ps": "",
+   "ps": "Proverbs 10:13-21",
    "nt": "Luke 2",
    "note": ""
   },
@@ -522,7 +522,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-15",
    "ot": "Joshua 9-10",
-   "ps": "",
+   "ps": "Proverbs 10:22-32",
    "nt": "Luke 4",
    "note": ""
   },
@@ -543,7 +543,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-20",
    "ot": "Joshua 17-19",
-   "ps": "",
+   "ps": "Proverbs 11:1-8",
    "nt": "Luke 7",
    "note": ""
   },
@@ -557,7 +557,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-22",
    "ot": "Joshua 23-24",
-   "ps": "",
+   "ps": "Proverbs 11:9-15",
    "nt": "Luke 9",
    "note": ""
   },
@@ -578,7 +578,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-27",
    "ot": "Judges 6-7",
-   "ps": "",
+   "ps": "Proverbs 11:16-23",
    "nt": "Luke 12",
    "note": ""
   },
@@ -592,7 +592,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-04-29",
    "ot": "Judges 10-12",
-   "ps": "",
+   "ps": "Proverbs 11:24-31",
    "nt": "Luke 14",
    "note": ""
   },
@@ -613,7 +613,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-04",
    "ot": "Judges 19",
-   "ps": "",
+   "ps": "Proverbs 12:1-12",
    "nt": "Luke 17",
    "note": ""
   },
@@ -627,7 +627,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-06",
    "ot": "1 Samuel 2-4",
-   "ps": "",
+   "ps": "Proverbs 12:13-19",
    "nt": "Luke 19",
    "note": ""
   },
@@ -648,7 +648,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-11",
    "ot": "1 Samuel 11-13",
-   "ps": "",
+   "ps": "Proverbs 12:20-28",
    "nt": "Luke 22",
    "note": ""
   },
@@ -662,7 +662,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-13",
    "ot": "1 Samuel 16-17",
-   "ps": "",
+   "ps": "Proverbs 13:1-11",
    "nt": "Luke 24",
    "note": ""
   },
@@ -683,7 +683,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-18",
    "ot": "1 Samuel 23-24",
-   "ps": "",
+   "ps": "Proverbs 13:12-19",
    "nt": "Acts 3",
    "note": ""
   },
@@ -697,7 +697,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-20",
    "ot": "1 Samuel 28-30",
-   "ps": "",
+   "ps": "Proverbs 13:20-25",
    "nt": "Acts 5",
    "note": ""
   },
@@ -718,7 +718,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-25",
    "ot": "2 Samuel 6-9",
-   "ps": "",
+   "ps": "Proverbs 14:1-9",
    "nt": "Acts 8",
    "note": ""
   },
@@ -732,7 +732,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-05-27",
    "ot": "2 Samuel 13-14",
-   "ps": "",
+   "ps": "Proverbs 14:10-18",
    "nt": "Acts 10",
    "note": ""
   },
@@ -753,7 +753,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-01",
    "ot": "2 Samuel 19-20",
-   "ps": "",
+   "ps": "Proverbs 14:19-27",
    "nt": "Acts 13",
    "note": ""
   },
@@ -767,7 +767,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-03",
    "ot": "2 Samuel 23-24; 1 Kings 1",
-   "ps": "",
+   "ps": "Proverbs 14:28-35",
    "nt": "Acts 15",
    "note": ""
   },
@@ -788,7 +788,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-08",
    "ot": "1 Kings 6-7",
-   "ps": "",
+   "ps": "Proverbs 15:1-7",
    "nt": "Acts 18",
    "note": ""
   },
@@ -802,7 +802,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-10",
    "ot": "1 Kings 9-10",
-   "ps": "",
+   "ps": "Proverbs 15:8-17",
    "nt": "Acts 20",
    "note": ""
   },
@@ -823,7 +823,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-15",
    "ot": "1 Kings 15-16",
-   "ps": "",
+   "ps": "Proverbs 15:18-24",
    "nt": "Acts 23",
    "note": ""
   },
@@ -837,7 +837,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-17",
    "ot": "1 Kings 20-21",
-   "ps": "",
+   "ps": "Proverbs 15:25-33",
    "nt": "Acts 25",
    "note": ""
   },
@@ -858,7 +858,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-22",
    "ot": "2 Kings 4-5",
-   "ps": "",
+   "ps": "Proverbs 16:1-9",
    "nt": "Acts 28",
    "note": ""
   },
@@ -872,7 +872,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-24",
    "ot": "2 Kings 8-9",
-   "ps": "",
+   "ps": "Proverbs 16:10-15",
    "nt": "1 Thessalonians 2",
    "note": ""
   },
@@ -893,7 +893,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-06-29",
    "ot": "2 Kings 15-17",
-   "ps": "",
+   "ps": "Proverbs 16:16-24",
    "nt": "1 Thessalonians 5",
    "note": ""
   },
@@ -907,7 +907,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-01",
    "ot": "2 Kings 19-21",
-   "ps": "",
+   "ps": "Proverbs 16:25-33",
    "nt": "2 Thessalonians 2",
    "note": ""
   },
@@ -928,7 +928,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-06",
    "ot": "Isaiah 2-5",
-   "ps": "",
+   "ps": "Proverbs 17:1-9",
    "nt": "1 Corinthians 2",
    "note": ""
   },
@@ -942,7 +942,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-08",
    "ot": "Isaiah 10-13",
-   "ps": "",
+   "ps": "Proverbs 17:10-20",
    "nt": "1 Corinthians 4",
    "note": ""
   },
@@ -963,7 +963,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-13",
    "ot": "Isaiah 23-27",
-   "ps": "",
+   "ps": "Proverbs 17:21-28",
    "nt": "1 Corinthians 7",
    "note": ""
   },
@@ -977,7 +977,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-15",
    "ot": "Isaiah 31-34",
-   "ps": "",
+   "ps": "Proverbs 18:1-8",
    "nt": "1 Corinthians 9",
    "note": ""
   },
@@ -998,7 +998,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-20",
    "ot": "Isaiah 42-44",
-   "ps": "",
+   "ps": "Proverbs 18:9-15",
    "nt": "1 Corinthians 12",
    "note": ""
   },
@@ -1012,7 +1012,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-22",
    "ot": "Isaiah 48-50",
-   "ps": "",
+   "ps": "Proverbs 18:16-24",
    "nt": "1 Corinthians 14",
    "note": ""
   },
@@ -1033,7 +1033,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-27",
    "ot": "Isaiah 60-64",
-   "ps": "",
+   "ps": "Proverbs 19:1-7",
    "nt": "2 Corinthians 1",
    "note": ""
   },
@@ -1047,7 +1047,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-07-29",
    "ot": "Jeremiah 2-3",
-   "ps": "",
+   "ps": "Proverbs 19:8-15",
    "nt": "2 Corinthians 3",
    "note": ""
   },
@@ -1068,7 +1068,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-03",
    "ot": "Jeremiah 10-12",
-   "ps": "",
+   "ps": "Proverbs 19:16-23",
    "nt": "2 Corinthians 6",
    "note": ""
   },
@@ -1082,7 +1082,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-05",
    "ot": "Jeremiah 16-18",
-   "ps": "",
+   "ps": "Proverbs 19:24-29",
    "nt": "2 Corinthians 8",
    "note": ""
   },
@@ -1103,7 +1103,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-10",
    "ot": "Jeremiah 25-26",
-   "ps": "",
+   "ps": "Proverbs 20:1-7",
    "nt": "2 Corinthians 11",
    "note": ""
   },
@@ -1117,7 +1117,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-12",
    "ot": "Jeremiah 30-31",
-   "ps": "",
+   "ps": "Proverbs 20:8-15",
    "nt": "2 Corinthians 13",
    "note": ""
   },
@@ -1138,7 +1138,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-17",
    "ot": "Jeremiah 37-38",
-   "ps": "",
+   "ps": "Proverbs 20:16-22",
    "nt": "Galatians 3",
    "note": ""
   },
@@ -1152,7 +1152,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-19",
    "ot": "Jeremiah 43-44",
-   "ps": "",
+   "ps": "Proverbs 20:23-30",
    "nt": "Galatians 5",
    "note": ""
   },
@@ -1173,7 +1173,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-24",
    "ot": "Jeremiah 51",
-   "ps": "",
+   "ps": "Proverbs 21:1-8",
    "nt": "Romans 2",
    "note": ""
   },
@@ -1187,7 +1187,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-26",
    "ot": "Ezekiel 2-5",
-   "ps": "",
+   "ps": "Proverbs 21:9-19",
    "nt": "Romans 4",
    "note": ""
   },
@@ -1208,7 +1208,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-08-31",
    "ot": "Ezekiel 12-15",
-   "ps": "",
+   "ps": "Proverbs 21:20-26",
    "nt": "Romans 7",
    "note": ""
   },
@@ -1222,7 +1222,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-02",
    "ot": "Ezekiel 17-19",
-   "ps": "",
+   "ps": "Proverbs 21:27-31",
    "nt": "Romans 9",
    "note": ""
   },
@@ -1243,7 +1243,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-07",
    "ot": "Ezekiel 24-26",
-   "ps": "",
+   "ps": "Proverbs 22:1-9",
    "nt": "Romans 12",
    "note": ""
   },
@@ -1257,7 +1257,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-09",
    "ot": "Ezekiel 30-31",
-   "ps": "",
+   "ps": "Proverbs 22:10-16",
    "nt": "Romans 14",
    "note": ""
   },
@@ -1278,7 +1278,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-14",
    "ot": "Ezekiel 37-38",
-   "ps": "",
+   "ps": "Proverbs 22:17-21",
    "nt": "Colossians 1",
    "note": ""
   },
@@ -1292,7 +1292,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-16",
    "ot": "Ezekiel 41-43",
-   "ps": "",
+   "ps": "Proverbs 22:22-29",
    "nt": "Colossians 3",
    "note": ""
   },
@@ -1313,7 +1313,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-21",
    "ot": "Hosea 1-4",
-   "ps": "",
+   "ps": "Proverbs 23:1-11",
    "nt": "Ephesians 2",
    "note": ""
   },
@@ -1327,7 +1327,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-23",
    "ot": "Hosea 11-14; Joel 1",
-   "ps": "",
+   "ps": "Proverbs 23:12-18",
    "nt": "Ephesians 4",
    "note": ""
   },
@@ -1348,7 +1348,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-28",
    "ot": "Amos 8-9; Obadiah; Jonah 1",
-   "ps": "",
+   "ps": "Proverbs 23:19-28",
    "nt": "Philemon",
    "note": ""
   },
@@ -1362,7 +1362,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-09-30",
    "ot": "Micah 5-7; Nahum 1",
-   "ps": "",
+   "ps": "Proverbs 23:29-35",
    "nt": "Philippians 2",
    "note": ""
   },
@@ -1383,7 +1383,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-10-05",
    "ot": "Haggai 2; Zechariah 1-4",
-   "ps": "",
+   "ps": "Proverbs 24:1-12",
    "nt": "1 Timothy 1",
    "note": ""
   },
@@ -1397,7 +1397,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-10-07",
    "ot": "Zechariah 10-14",
-   "ps": "",
+   "ps": "Proverbs 24:13-22",
    "nt": "1 Timothy 3",
    "note": ""
   },
@@ -1410,155 +1410,155 @@ window.READING_PLAN_DEMO = {
   },
   {
    "day": "2027-10-11",
-   "ot": "Proverbs 1-5",
+   "ot": "Job 1-3",
    "ps": "Psalm 122",
    "nt": "1 Timothy 5",
    "note": ""
   },
   {
    "day": "2027-10-12",
-   "ot": "Proverbs 6-10",
-   "ps": "",
+   "ot": "Job 4-7",
+   "ps": "Proverbs 24:23-34",
    "nt": "1 Timothy 6",
    "note": ""
   },
   {
    "day": "2027-10-13",
-   "ot": "Proverbs 11-14",
+   "ot": "Job 8-10",
    "ps": "Psalm 123",
    "nt": "Titus 1",
    "note": ""
   },
   {
    "day": "2027-10-14",
-   "ot": "Proverbs 15-19",
-   "ps": "",
+   "ot": "Job 11-14",
+   "ps": "Proverbs 25:1-7",
    "nt": "Titus 2",
    "note": ""
   },
   {
    "day": "2027-10-15",
-   "ot": "Proverbs 20-23",
+   "ot": "Job 15-17",
    "ps": "Psalm 124",
    "nt": "Titus 3",
    "note": ""
   },
   {
    "day": "2027-10-18",
-   "ot": "Proverbs 24-27",
+   "ot": "Job 18-19",
    "ps": "Psalm 125",
    "nt": "2 Timothy 1",
    "note": ""
   },
   {
    "day": "2027-10-19",
-   "ot": "Proverbs 28-31",
-   "ps": "",
+   "ot": "Job 20-21",
+   "ps": "Proverbs 25:8-14",
    "nt": "2 Timothy 2",
    "note": ""
   },
   {
    "day": "2027-10-20",
-   "ot": "Job 1-5",
+   "ot": "Job 22-24",
    "ps": "Psalm 126",
    "nt": "2 Timothy 3",
    "note": ""
   },
   {
    "day": "2027-10-21",
-   "ot": "Job 6-11",
-   "ps": "",
+   "ot": "Job 25-28",
+   "ps": "Proverbs 25:15-22",
    "nt": "2 Timothy 4",
    "note": ""
   },
   {
    "day": "2027-10-22",
-   "ot": "Job 12-16",
+   "ot": "Job 29-31",
    "ps": "Psalm 127",
    "nt": "John 1",
    "note": ""
   },
   {
    "day": "2027-10-25",
-   "ot": "Job 17-21",
+   "ot": "Job 32-34",
    "ps": "Psalm 128",
    "nt": "John 2",
    "note": ""
   },
   {
    "day": "2027-10-26",
-   "ot": "Job 22-27",
-   "ps": "",
+   "ot": "Job 35-37",
+   "ps": "Proverbs 25:23-28",
    "nt": "John 3",
    "note": ""
   },
   {
    "day": "2027-10-27",
-   "ot": "Job 28-31",
+   "ot": "Job 38-39",
    "ps": "Psalm 129",
    "nt": "John 4",
    "note": ""
   },
   {
    "day": "2027-10-28",
-   "ot": "Job 32-36",
-   "ps": "",
+   "ot": "Job 40-42",
+   "ps": "Proverbs 26:1-12",
    "nt": "John 5",
    "note": ""
   },
   {
    "day": "2027-10-29",
-   "ot": "Job 37-40",
+   "ot": "Song of Songs 1-4",
    "ps": "Psalm 130",
    "nt": "John 6",
    "note": ""
   },
   {
    "day": "2027-11-01",
-   "ot": "Job 41-42; Song of Songs 1-4",
+   "ot": "Song of Songs 5-8",
    "ps": "Psalm 131",
    "nt": "John 7",
    "note": ""
   },
   {
    "day": "2027-11-02",
-   "ot": "Song of Songs 5-8; Ruth 1",
-   "ps": "",
+   "ot": "Ruth 1-4",
+   "ps": "Proverbs 26:13-22",
    "nt": "John 8",
    "note": ""
   },
   {
    "day": "2027-11-03",
-   "ot": "Ruth 2-4; Lamentations 1",
+   "ot": "Lamentations 1-2",
    "ps": "Psalm 132",
    "nt": "John 9",
    "note": ""
   },
   {
    "day": "2027-11-04",
-   "ot": "Lamentations 2-3",
-   "ps": "",
+   "ot": "Lamentations 3-5",
+   "ps": "Proverbs 26:23-28",
    "nt": "John 10",
    "note": ""
   },
   {
    "day": "2027-11-05",
-   "ot": "Lamentations 4-5; Ecclesiastes 1-2",
+   "ot": "Ecclesiastes 1-4",
    "ps": "Psalm 133",
    "nt": "John 11",
    "note": ""
   },
   {
    "day": "2027-11-08",
-   "ot": "Ecclesiastes 3-7",
+   "ot": "Ecclesiastes 5-8",
    "ps": "Psalm 134",
    "nt": "John 12",
    "note": ""
   },
   {
    "day": "2027-11-09",
-   "ot": "Ecclesiastes 8-12",
-   "ps": "",
+   "ot": "Ecclesiastes 9-12",
+   "ps": "Proverbs 27:1-10",
    "nt": "John 13",
    "note": ""
   },
@@ -1571,113 +1571,113 @@ window.READING_PLAN_DEMO = {
   },
   {
    "day": "2027-11-11",
-   "ot": "Esther 4-8",
-   "ps": "",
+   "ot": "Esther 4-7",
+   "ps": "Proverbs 27:11-22",
    "nt": "John 15",
    "note": ""
   },
   {
    "day": "2027-11-12",
-   "ot": "Esther 9-10; Daniel 1",
+   "ot": "Esther 8-10",
    "ps": "Psalm 136",
    "nt": "John 16",
    "note": ""
   },
   {
    "day": "2027-11-15",
-   "ot": "Daniel 2-3",
+   "ot": "Daniel 1-3",
    "ps": "Psalm 137",
    "nt": "John 17",
    "note": ""
   },
   {
    "day": "2027-11-16",
-   "ot": "Daniel 4-5",
-   "ps": "",
+   "ot": "Daniel 4-6",
+   "ps": "Proverbs 27:23-27",
    "nt": "John 18",
    "note": ""
   },
   {
    "day": "2027-11-17",
-   "ot": "Daniel 6-7",
+   "ot": "Daniel 7-9",
    "ps": "Psalm 138",
    "nt": "John 19",
    "note": ""
   },
   {
    "day": "2027-11-18",
-   "ot": "Daniel 8-9",
-   "ps": "",
+   "ot": "Daniel 10-12",
+   "ps": "Proverbs 28:1-9",
    "nt": "John 20",
    "note": ""
   },
   {
    "day": "2027-11-19",
-   "ot": "Daniel 10-12",
+   "ot": "Ezra 1-3",
    "ps": "Psalm 139",
    "nt": "John 21",
    "note": ""
   },
   {
    "day": "2027-11-22",
-   "ot": "Ezra 1-3",
+   "ot": "Ezra 4-6",
    "ps": "Psalm 140",
    "nt": "1 John 1",
    "note": ""
   },
   {
    "day": "2027-11-23",
-   "ot": "Ezra 4-6",
-   "ps": "",
+   "ot": "Ezra 7-8",
+   "ps": "Proverbs 28:10-18",
    "nt": "1 John 2",
    "note": ""
   },
   {
    "day": "2027-11-24",
-   "ot": "Ezra 7-9",
+   "ot": "Ezra 9-10",
    "ps": "Psalm 141",
    "nt": "1 John 3",
    "note": ""
   },
   {
    "day": "2027-11-25",
-   "ot": "Ezra 10; Nehemiah 1-2",
-   "ps": "",
+   "ot": "Nehemiah 1-3",
+   "ps": "Proverbs 28:19-28",
    "nt": "1 John 4",
    "note": ""
   },
   {
    "day": "2027-11-26",
-   "ot": "Nehemiah 3-5",
+   "ot": "Nehemiah 4-6",
    "ps": "Psalm 142",
    "nt": "1 John 5",
    "note": ""
   },
   {
    "day": "2027-11-29",
-   "ot": "Nehemiah 6-7",
+   "ot": "Nehemiah 7-8",
    "ps": "Psalm 143",
    "nt": "2 John",
    "note": ""
   },
   {
    "day": "2027-11-30",
-   "ot": "Nehemiah 8-10",
-   "ps": "",
+   "ot": "Nehemiah 9-10",
+   "ps": "Proverbs 29:1-9",
    "nt": "3 John",
    "note": ""
   },
   {
    "day": "2027-12-01",
-   "ot": "Nehemiah 11-12",
+   "ot": "Nehemiah 11-13",
    "ps": "Psalm 144",
    "nt": "Revelation 1",
    "note": ""
   },
   {
    "day": "2027-12-02",
-   "ot": "Nehemiah 13; 1 Chronicles 1-2",
-   "ps": "",
+   "ot": "1 Chronicles 1-2",
+   "ps": "Proverbs 29:10-18",
    "nt": "Revelation 2",
    "note": ""
   },
@@ -1698,7 +1698,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-12-07",
    "ot": "1 Chronicles 8-10",
-   "ps": "",
+   "ps": "Proverbs 29:19-27",
    "nt": "Revelation 5",
    "note": ""
   },
@@ -1712,7 +1712,7 @@ window.READING_PLAN_DEMO = {
   {
    "day": "2027-12-09",
    "ot": "1 Chronicles 14-16",
-   "ps": "",
+   "ps": "Proverbs 30:1-9",
    "nt": "Revelation 7",
    "note": ""
   },
@@ -1725,109 +1725,109 @@ window.READING_PLAN_DEMO = {
   },
   {
    "day": "2027-12-13",
-   "ot": "1 Chronicles 21-24",
+   "ot": "1 Chronicles 21-22",
    "ps": "Psalm 149",
    "nt": "Revelation 9",
    "note": ""
   },
   {
    "day": "2027-12-14",
-   "ot": "1 Chronicles 25-27",
-   "ps": "",
+   "ot": "1 Chronicles 23-25",
+   "ps": "Proverbs 30:10-17",
    "nt": "Revelation 10",
    "note": ""
   },
   {
    "day": "2027-12-15",
-   "ot": "1 Chronicles 28-29",
+   "ot": "1 Chronicles 26-27",
    "ps": "Psalm 150",
    "nt": "Revelation 11",
    "note": ""
   },
   {
    "day": "2027-12-16",
-   "ot": "2 Chronicles 1-4",
-   "ps": "",
+   "ot": "1 Chronicles 28-29",
+   "ps": "Proverbs 30:18-23",
    "nt": "Revelation 12",
    "note": ""
   },
   {
    "day": "2027-12-17",
-   "ot": "2 Chronicles 5-6",
+   "ot": "2 Chronicles 1-4",
    "ps": "",
    "nt": "Revelation 13",
    "note": ""
   },
   {
    "day": "2027-12-20",
-   "ot": "2 Chronicles 7-10",
+   "ot": "2 Chronicles 5-7",
    "ps": "",
    "nt": "Revelation 14",
    "note": ""
   },
   {
    "day": "2027-12-21",
-   "ot": "2 Chronicles 11-14",
-   "ps": "",
+   "ot": "2 Chronicles 8-9",
+   "ps": "Proverbs 30:24-33",
    "nt": "Revelation 15",
    "note": ""
   },
   {
    "day": "2027-12-22",
-   "ot": "2 Chronicles 15-18",
+   "ot": "2 Chronicles 10-12",
    "ps": "",
    "nt": "Revelation 16",
    "note": ""
   },
   {
    "day": "2027-12-23",
-   "ot": "2 Chronicles 19-20",
-   "ps": "",
+   "ot": "2 Chronicles 13-16",
+   "ps": "Proverbs 31:1-9",
    "nt": "Revelation 17",
    "note": ""
   },
   {
    "day": "2027-12-24",
-   "ot": "2 Chronicles 21-24",
+   "ot": "2 Chronicles 17-20",
    "ps": "",
    "nt": "Revelation 18",
    "note": ""
   },
   {
    "day": "2027-12-27",
-   "ot": "2 Chronicles 25-26",
+   "ot": "2 Chronicles 21-24",
    "ps": "",
    "nt": "Revelation 19",
    "note": ""
   },
   {
    "day": "2027-12-28",
-   "ot": "2 Chronicles 27-29",
-   "ps": "",
+   "ot": "2 Chronicles 25-28",
+   "ps": "Proverbs 31:10-19",
    "nt": "Revelation 20",
    "note": ""
   },
   {
    "day": "2027-12-29",
-   "ot": "2 Chronicles 30-31",
+   "ot": "2 Chronicles 29-31",
    "ps": "",
    "nt": "Revelation 21",
    "note": ""
   },
   {
    "day": "2027-12-30",
-   "ot": "2 Chronicles 32-34",
-   "ps": "",
+   "ot": "2 Chronicles 32-33",
+   "ps": "Proverbs 31:20-31",
    "nt": "Revelation 22",
    "note": ""
   },
   {
    "day": "2027-12-31",
-   "ot": "2 Chronicles 35-36",
+   "ot": "2 Chronicles 34-36",
    "ps": "",
    "nt": "",
    "note": ""
   }
  ],
- "welcome": "We have designed this reading plan to help you regularly encounter God’s word throughout 2027. If you want to read the whole Bible in one year, complete all the readings. If you prefer a lighter load, you can choose to just read the Psalms, just the New Testament, or any combination.\n\nWe believe the Bible is one, unified story that leads to Jesus. That means that as you read, you can expect everything to relate to the good news of Jesus Christ. Some passages will lead to Jesus through patterns and “types,” which are fulfilled in Jesus. Other passages will lead to Jesus through promises made by God, which are specifically and directly fulfilled in Jesus. Still other passages will lead to Jesus through prophecies which Jesus himself directly fulfills. Laws, poems, narratives, laments — all the genres of the Bible all point in myriad ways to Christ.\n\nWe believe the Bible is God’s word, inspired by God, written by humans, and profoundly true. That means that as you devote time each day to read God’s word, you can expect to be encountering God’s own revelation of who he is, who we are, and how much he loves us. You can expect to be formed, comforted, challenged, and encouraged — by the Spirit of God, working through the word of God.\n\nWe trust the Bible, and we’re not afraid of the Bible! You will encounter beautiful things and hard things in this collection of books. But we trust the Bible and we’re not afraid of it, because God is trustworthy, and God is good.\n\nIf this is your first time reading through the entire Bible, then you are about to embark on a grand adventure! You will never be the same. I pray that as you sit with God and his word, you will see more and more the glory of God in the face of Jesus Christ. I pray that you will come to trust God more and more, and to admire, love, and worship Jesus more each day. I pray that this first time reading through the Bible will be the beginning of a lifetime of meditation on, and delight in, God’s teaching (Psalm 1).\n\nSuch easy access to the Scriptures is one of the greatest privileges we have, and spending your time studying it and wrestling with it is one of the best things you could do with your time.\n\nTolle lege (take up and read) for the glory of God!\n\n— Pastor Jon"
+ "welcome": "We have designed this reading plan to help you regularly encounter God’s word throughout 2027. You don’t have to read everything to take part. There are several tracks, so choose the one that fits you: the Whole Bible, just the Old Testament, just the New Testament, just the Psalms and Proverbs, or any two of them together. To change yours, tap your name at the top of the page. You can switch tracks at any point in the year.\n\nWe believe the Bible is one, unified story that leads to Jesus. That means that as you read, you can expect everything to relate to the good news of Jesus Christ. Some passages will lead to Jesus through patterns and “types,” which are fulfilled in Jesus. Other passages will lead to Jesus through promises made by God, which are specifically and directly fulfilled in Jesus. Still other passages will lead to Jesus through prophecies which Jesus himself directly fulfills. Laws, poems, narratives, laments — all the genres of the Bible all point in myriad ways to Christ.\n\nWe believe the Bible is God’s word, inspired by God, written by humans, and profoundly true. That means that as you devote time each day to read God’s word, you can expect to be encountering God’s own revelation of who he is, who we are, and how much he loves us. You can expect to be formed, comforted, challenged, and encouraged — by the Spirit of God, working through the word of God.\n\nWe trust the Bible, and we’re not afraid of the Bible! You will encounter beautiful things and hard things in this collection of books. But we trust the Bible and we’re not afraid of it, because God is trustworthy, and God is good.\n\nIf this is your first time reading through the entire Bible, then you are about to embark on a grand adventure! You will never be the same. I pray that as you sit with God and his word, you will see more and more the glory of God in the face of Jesus Christ. I pray that you will come to trust God more and more, and to admire, love, and worship Jesus more each day. I pray that this first time reading through the Bible will be the beginning of a lifetime of meditation on, and delight in, God’s teaching (Psalm 1).\n\n## What should I do if I fall behind?\n\nMost people fall behind at some point. When that happens, you have three good options:\n\n1. Use the weekends to catch up. The readings are Monday through Friday, so Saturdays and Sundays are open.\n\n2. Listen to it. Play the readings you missed on an audio Bible at 1.5x speed.\n\n3. Just pick up from today’s readings, without any guilt or shame.\n\nSuch easy access to the Scriptures is one of the greatest privileges we have, and spending your time studying it and wrestling with it is one of the best things you could do with your time. I promise, the Lord will accomplish much in your life through his word.\n\n> “For as the rain and the snow come down from heaven\n> and do not return there but water the earth,\n> making it bring forth and sprout,\n> giving seed to the sower and bread to the eater,\n> so shall my word be that goes out from my mouth;\n> it shall not return to me empty,\n> but it shall accomplish that which I purpose,\n> and shall succeed in the thing for which I sent it.”\n> — Isaiah 55:10–11 (ESV)\n\nTolle lege (take up and read) for the glory of God!\n\n— Pastor Jon"
 };
