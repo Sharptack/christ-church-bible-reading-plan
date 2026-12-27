@@ -15,10 +15,11 @@ A web page where people sign in with their email, check off the year's readings 
 
 ## Put it online
 
-It is on Netlify, which publishes every push to `main` on GitHub within a minute or two:
+People use it on the church website, at https://www.christchurchtn.com/reading-plan. That page loads `reading-plan.js` from Netlify, which publishes every push to `main` on GitHub within a minute or two. So a change here reaches the church page without touching Wix.
 
-- Demo: https://glowing-froyo-0b62d8.netlify.app/demo.html
-- Real: https://glowing-froyo-0b62d8.netlify.app/
+- Church page (the one to share): https://www.christchurchtn.com/reading-plan
+- Demo: https://christchurch-reading-plan.netlify.app/demo.html
+- Netlify copy of the real one, for testing: https://christchurch-reading-plan.netlify.app/
 
 ## Before real people can sign in
 
@@ -30,13 +31,13 @@ The database is ready and holds the 2027 plan. Sign-in codes go out by email, an
    <h2>Your reading plan code</h2>
    <p>Enter this code to sign in: <b>{{ .Token }}</b></p>
    ```
-3. **The limits.** Under **Authentication > URL Configuration**, set the Site URL to the real address above. Under **Authentication > Rate Limits**, raise the email limit. It starts at 30 an hour, too few for a Sunday announcement.
+3. **The limits.** Under **Authentication > URL Configuration**, set the Site URL to the church page above (https://www.christchurchtn.com/reading-plan). Under **Authentication > Rate Limits**, raise the email limit. It starts at 30 an hour, too few for a Sunday announcement.
 
 ## The invite code
 
 Anyone can ask for a sign-in code, so the invite code is what keeps strangers out. It is `invite_code` in the `settings` table in Supabase. To change it, edit it there.
 
-Put it on the end of the address so nobody has to type it: `.../?invite=CODE`. Send that link only to your people: a church email, a text, or a QR code in the bulletin. Anyone who arrives without it is asked for the code.
+Put it on the end of the address so nobody has to type it: `https://www.christchurchtn.com/reading-plan?invite=CODE`. Send that link only to your people: a church email, a text, or a QR code in the bulletin. Anyone who arrives without it is asked for the code.
 
 The button on the public website should use the plain address, without the code. Otherwise anyone who clicks it can join.
 
@@ -54,7 +55,7 @@ It is the `Welcome` row in the `intros` table, and shows on the Today page, clos
 
 **Inside a page:** this needs a Wix Premium plan with a connected domain and no Wix ads.
 1. In the editor, add a **Custom Element** and choose **Server URL**.
-2. URL: `https://glowing-froyo-0b62d8.netlify.app/reading-plan.js`
+2. URL: `https://christchurch-reading-plan.netlify.app/reading-plan.js`
 3. Tag name: `church-reading-plan`
 4. Attributes: copy `supabase-url` and `supabase-key` from `index.html`, and add `logo` = `off`, since the site already shows it.
 
