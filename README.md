@@ -40,13 +40,14 @@ Anyone with an email address. They get a code by email, enter it, then give thei
 
 ## On people's phones
 
-The Netlify address (https://christchurch-reading-plan.netlify.app/) can be saved to a phone's home screen. It then opens full screen with the church crest as its icon, like an app. On a phone, the Today page shows a "Put it on your phone" card with the steps for that phone and browser, until the person hides it. On Android it is an Install button. On the Wix page, the card links to the Netlify address instead, since that is the page to save. The steps are also under the person's name.
+People can save the reading plan to their phone's home screen, and it then opens like an app. Apple lets no website add itself to an iPhone's home screen, so on phones the page shows a "Show me how" button with pictures of each step for that phone and browser. It appears on the sign-in screen, so people add it first and only sign in once, and on the Today page until the person hides it. On Android it is a one-tap "Add to home screen" button where Chrome offers it. The steps are also under the person's name.
 
-On iPhone, the home-screen app keeps its own sign-in, so people enter one more email code the first time they open it.
+The steps save whichever page the person is on. From the Netlify address (https://christchurch-reading-plan.netlify.app/) the icon is the church crest, named "One Story". From the Wix page, the icon is the one set in Wix under **Settings > Favicon**.
+
+On iPhone, the home-screen app keeps its own sign-in, so someone already signed in on the web enters one more email code the first time they open it.
 
 - The icons are in `icons/`, made from the crest by `node tools/icons.mjs`.
 - The name under the icon, "One Story", is in `manifest.webmanifest` and `index.html`.
-- To use a church address instead, such as read.christchurchtn.com, add it in Netlify under **Domain management**, add the record Netlify gives you in Wix (Domains > Manage DNS), and change `appUrl` at the top of `reading-plan.js`.
 
 ## Church Center
 

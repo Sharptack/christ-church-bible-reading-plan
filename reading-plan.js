@@ -18,7 +18,6 @@ const SETTINGS = {
   bibleVersion: 'ESV',          // default; each person can change their own
   churchCenterUrl: '',          // where people talk about the readings; empty hides the link
   siteUrl: '',                  // address to put in calendar reminders; empty = the current page
-  appUrl: 'https://christchurch-reading-plan.netlify.app/',   // the page people put on their home screen (index.html)
   supabaseUrl: '',              // https://xxxx.supabase.co
   supabaseKey: '',              // the "publishable" key (never the secret one)
   theme: 'light',               // light, dark, or auto (follow the page it sits in)
@@ -172,7 +171,17 @@ const CSS = `
 :host([theme=dark]){color-scheme:dark}:host([theme=auto]){color-scheme:inherit}
 *{box-sizing:border-box;min-width:0}
 .app{background:var(--bg);color:var(--ink);font:400 17px/1.55 'Open Sans',system-ui,sans-serif;text-align:left;min-height:100%;overflow-wrap:break-word}
-h1,h2,h3,p,ul,ol{margin:0;padding:0}.steps{padding-left:24px;display:grid;gap:8px;max-width:62ch}.share{width:1.05em;height:1.05em;vertical-align:-.15em}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balance}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}.share{width:1.1em;height:1.1em;vertical-align:-.2em}
+.how{background:var(--tint);color:var(--ink);border-radius:8px;padding:20px 22px;display:grid;gap:12px;max-width:640px}.how h2{font-size:22px;color:var(--go)}.how p{color:inherit}.how .small{display:block;margin-top:6px;color:var(--soft)}.how .step{color:var(--soft);font-weight:600}
+.band .how{background:#fff;color:#2f2e2e;--go:#482f5e;--soft:#646464}.band .how p{color:#2f2e2e}.band .how .step{color:#646464}.band .how .btn{background:#482f5e;color:#fff}.band .how .text{color:#482f5e}
+.mock{background:#f2f2f7;color:#1c1c1e;border-radius:14px;padding:12px;font:15px/1.3 system-ui,sans-serif;display:grid;gap:8px;max-width:330px;width:100%;box-shadow:0 0 0 1px #d8d8de}
+.mock .hi{box-shadow:0 0 0 3px #f4c95d,0 0 0 6px #482f5e;border-radius:8px;background:#fff;font-weight:700}
+.mock.top{display:flex;align-items:center;gap:8px}.mock.top>span{padding:6px 10px;display:inline-flex}.mock .url{flex:1;background:#e3e3e8;border-radius:10px;color:#6b6b70}
+.mock.sheet>span{background:#fff;padding:11px 12px;border-radius:8px}.mock .apps{display:flex;gap:12px}.mock .apps i,.mock.home i{width:44px;height:44px;border-radius:11px;background:#d4d4da;display:block}.mock em{font-style:normal;text-align:center;color:#6b6b70;font-size:13px}
+.mock .bar{display:flex;justify-content:space-between;align-items:center;gap:6px}.mock .bar>span:first-child{color:#0a64d6}.mock .bar b{font-size:14px}.mock .bar .hi{color:#0a64d6;padding:5px 10px}.mock .row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:8px;padding:8px}
+.mock .ico{width:44px;height:44px;border-radius:11px;background:#482f5e;display:grid;place-items:center;flex:none}.mock .ico svg{width:34px;height:34px}
+.mock.home{grid-template-columns:repeat(4,44px);justify-content:space-between;background:linear-gradient(#8fa6c9,#c9b3d6);padding:16px}.mock.home .app{display:grid;justify-items:center;gap:2px;background:none;box-shadow:0 0 0 3px #f4c95d;padding:0 0 2px}.mock.home small{font-size:10px;color:#fff;font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.mock .hi{animation:tap 1.6s ease-in-out infinite}@keyframes tap{50%{box-shadow:0 0 0 5px #f4c95d,0 0 0 9px #482f5e}}}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(32px,5.4vw,48px)}h2{font-size:28px;color:var(--go)}h3{font-size:21px;color:var(--go)}
 a{color:var(--go)}.soft{color:var(--soft)}.small{font-size:15px}b{font-weight:600}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
@@ -285,28 +294,52 @@ class ReadingPlan extends HTMLElement {
     return [...m].filter(([, all]) => all).map(([b]) => b);
   }
 
-  /* putting it on the home screen */
+  /* putting it on the home screen. Apple lets no website add itself, so iPhones get pictures of each step. */
   phone() {
     const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     return {ios, android: /Android/.test(ua), chrome: /CriOS/.test(ua), otherBrowser: /FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua),
       inApp: /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|GSA\/|Line\/|Snapchat|Pinterest|Twitter/.test(ua),
-      app: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,      // already opened from the home screen
-      here: this.store.demo || !!document.querySelector('link[rel="manifest"]')};                  // this page is the one to save
+      app: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true};      // already opened from the home screen
   }
-  homeSteps() {
-    const f = this.phone(), app = this.cfg.appUrl;
-    if (f.app || !(f.ios || f.android)) return '';
-    if (!f.here) return web(app) ? `<p style="max-width:62ch">The app version lives on its own page. Open it, and it shows you how.</p><a class="btn line" href="${esc(app)}">Open the app page</a>` : '';
-    if (f.inApp) return `<p style="max-width:62ch">You opened this inside another app, which can’t put it on your home screen. Tap <b>•••</b> or the compass button, choose <b>Open in ${f.ios ? 'Safari' : 'Chrome'}</b>, and you’ll see the steps there.</p>`;
-    if (f.android) return this.installPrompt ? '<button class="btn" data-a="install">Install the app</button>'
-      : '<ol class="steps"><li>Tap the menu: <b>⋮</b> at the top right in Chrome.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>';
-    const where = f.chrome ? 'at the top right, next to the address. Not there? Tap <b>•••</b> at the bottom right, then <b>Share</b>.'
-      : f.otherBrowser ? 'in your browser’s menu.' : 'at the bottom of the screen. Not there? Tap <b>•••</b> next to the address, then <b>Share</b>.';
-    return `<ol class="steps"><li>Tap the <b>Share</b> button ${SHARE} ${where}</li><li>Scroll down the list, past the row of apps, and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Then open it from the new icon. The first time, you’ll sign in with an email code once more.</li></ol>`;
+  howSteps(f, where) {
+    const name = document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content || this.cfg.planTitle, last = where === 'signin'
+      ? 'Open it from your home screen, and sign in there.' : 'Open it from your home screen. The first time, sign in there with an email code once more.';
+    const mock = (cls, inner) => `<div class="mock ${cls}" aria-hidden="true">${inner}</div>`, hi = s => `<span class="hi">${s}</span>`;
+    const icon = `<span class="ico"><svg viewBox="0 0 244.68 244.68"><path fill="#fff" d="${CREST}"/></svg></span>`;
+    const sheet = rows => mock('sheet', `<div class="apps">${'<i></i>'.repeat(4)}</div>${rows.map(r => r[0] === '*' ? hi(r.slice(1)) : `<span>${r}</span>`).join('')}<em>↑ swipe up to scroll</em>`);
+    const add = (a, b) => mock('add', `<div class="bar"><span>Cancel</span><b>${a}</b>${hi(b)}</div><div class="row">${icon}<span>${esc(name)}</span></div>`);
+    const home = mock('home', `${'<i></i>'.repeat(7)}<span class="hi app">${icon}<small>${esc(name)}</small></span>`);
+    if (f.android) return [
+      [mock('top', `<span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi('⋮')}`), 'Tap <b>⋮</b> at the top right.'],
+      [sheet(['New tab', 'Bookmarks', '*Add to Home screen', 'Settings']), 'Tap <b>Add to Home screen</b>. It may say <b>Install app</b> instead.'],
+      [add('Add to Home screen', 'Add'), 'Tap <b>Add</b> (or <b>Install</b>).'],
+      [home, last]];
+    return [
+      f.chrome || f.otherBrowser
+        ? [mock('top', `<span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi(SHARE)}`), `Tap the <b>Share</b> button at the top right, next to the web address.<span class="small">Don’t see it? Tap <b>•••</b> at the bottom right, then <b>Share</b>.</span>`]
+        : [mock('top bottom', `<span>‹</span><span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi('•••')}`), `Tap <b>•••</b> at the bottom right, then <b>Share</b>.<span class="small">On some iPhones the <b>Share</b> button is right there at the bottom. Tap that instead.</span>`],
+      [sheet(['Copy', 'Add to Bookmarks', '*Add to Home Screen', 'Find on Page']), 'Swipe up on the list to scroll down, then tap <b>Add to Home Screen</b>.'],
+      [add('Add to Home Screen', 'Add'), 'Tap <b>Add</b> at the top right.'],
+      [home, last]];
   }
-  appCard() {
-    const steps = !keep.get(APP_CARD) && this.homeSteps();
-    return steps ? `<section class="note" id="app-card"><h2 style="font-size:22px">Put it on your phone</h2><p>Add the reading plan to your home screen, and it opens like an app, one tap away.</p>${steps}<p><button class="text" data-a="app-card" data-v="hide">Hide this</button></p></section>` : '';
+  homeHelp(where) {
+    const f = this.phone();
+    if (f.app || !(f.ios || f.android) || (where !== 'me' && keep.get(APP_CARD))) return '';
+    const [title, intro] = {
+      signin: ['Using a phone? Put it on your home screen first.', 'It then opens like an app, and you only sign in once, there.'],
+      today: ['Put it on your phone', 'Add the reading plan to your home screen, and it opens like an app, one tap away.'],
+      me: ['Keep it one tap away', 'Add the reading plan to your home screen, and it opens like an app.']}[where];
+    const hide = where === 'today' ? '<button class="text" data-a="app-card" data-v="hide">Hide this</button>' : '';
+    let body;
+    if (f.inApp) body = `<p>You opened this inside another app, which can’t put it on your home screen. Tap <b>•••</b> or the compass button, choose <b>Open in ${f.ios ? 'Safari' : 'Chrome'}</b>, and come back to this page there.</p>${hide}`;
+    else if (f.android && this.installPrompt) body = `<div class="links"><button class="btn" data-a="install">Add to home screen</button>${hide}</div>`;
+    else if (this.ui.how !== where) body = `<div class="links"><button class="btn" data-a="how" data-v="${where}|0">Show me how</button>${hide}</div>`;
+    else {
+      const steps = this.howSteps(f, where), i = Math.min(this.ui.howStep || 0, steps.length - 1), [pic, say] = steps[i];
+      body = `<p class="small step">Step ${i + 1} of ${steps.length}</p>${pic}<p class="say1">${say}</p>
+        <div class="links">${i < steps.length - 1 ? `<button class="btn" data-a="how" data-v="${where}|${i + 1}">Next</button>` : `<button class="btn" data-a="how" data-v="">Done</button>`}${i ? `<button class="text" data-a="how" data-v="${where}|${i - 1}">Back</button>` : ''}</div>`;
+    }
+    return `<section class="how" id="how-${where}"><h2>${title}</h2><p>${intro}</p>${body}</section>`;
   }
 
   draw() {
@@ -326,7 +359,7 @@ class ReadingPlan extends HTMLElement {
     const {step, error} = this.ui, demo = this.store.demo, err = error ? `<p class="bad" role="alert">${esc(error)}</p>` : '';
     const part = {
       email: `<h1>${esc(this.cfg.planTitle)}</h1><p>Read the Bible with ${esc(this.cfg.churchName)} this year. Each day you read lights a pane of your window.</p>
-        <form data-f="email"><label>Your email<input id="email" type="email" autocomplete="email" inputmode="email" required data-keep></label>${err}<button class="btn">Continue</button></form>
+        ${this.homeHelp('signin')}<form data-f="email"><label>Your email<input id="email" type="email" autocomplete="email" inputmode="email" required data-keep></label>${err}<button class="btn">Continue</button></form>
         <p class="small">No password. You stay signed in on this device.</p>${demo ? '<button class="text" style="justify-self:start" data-a="skip">Skip sign-in and look around</button>' : ''}`,
       code: `<h1>Check your email</h1><p>We sent a code to ${esc(this.store.email)}.${demo ? ' (Not really. This is the demo, so any digits work.)' : ' It can take a minute, and may land in spam.'}</p>
         <form data-f="code"><label>Code<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" required ${demo ? 'value="123456"' : ''}></label>${err}<button class="btn">Sign in</button></form>
@@ -357,7 +390,7 @@ class ReadingPlan extends HTMLElement {
         <div class="reads">${items.map(t => `<div class="read"><button class="mark${this.has(p, t) ? ' on' : ''}" role="checkbox" aria-checked="${this.has(p, t)}" data-a="mark" data-v="${p.day}|${t.id}">${TICK}<span><span class="small soft">${t.name}</span><b>${esc(p[t.id])}</b></span></button><a target="_blank" rel="noopener" aria-label="Read ${esc(p[t.id])} in the ${esc(this.version)}" href="https://www.biblegateway.com/passage/?${esc(new URLSearchParams({search: p[t.id], version: this.version}))}">Read</a></div>`).join('')}</div>
         ${open.length > 1 ? `<button class="btn line" data-a="mark-day" data-v="${p.day}">Check off all ${open.length}</button>` : !open.length ? '<p><b>All done for this day.</b></p>' : ''}</div>
         <figure>${glass(days.length, i => this.share(days[i]), `Your window: ${got} of ${all} readings done`)}<figcaption>${got} of ${all} readings done</figcaption></figure></div>`,
-      `${this.appCard()}<section><h2>${thisWeek ? 'This week' : 'Week of ' + shortDay(monday)}</h2><div class="week">${week.map(x => { const s = this.share(x); return `<button data-a="day" data-v="${x.day}" class="${s === 1 ? 'on' : s ? 'some' : ''}" aria-pressed="${x.day === p.day}" aria-label="${esc(`${longDay(x.day)}, ${s === 1 ? 'done' : s ? 'partly done' : 'not done'}`)}"><b>${fmt(x.day, {weekday: 'short'})}</b>${TICK}<span>${shortDay(x.day)}</span></button>`; }).join('')}</div></section>
+      `${this.homeHelp('today')}<section><h2>${thisWeek ? 'This week' : 'Week of ' + shortDay(monday)}</h2><div class="week">${week.map(x => { const s = this.share(x); return `<button data-a="day" data-v="${x.day}" class="${s === 1 ? 'on' : s ? 'some' : ''}" aria-pressed="${x.day === p.day}" aria-label="${esc(`${longDay(x.day)}, ${s === 1 ? 'done' : s ? 'partly done' : 'not done'}`)}"><b>${fmt(x.day, {weekday: 'short'})}</b>${TICK}<span>${shortDay(x.day)}</span></button>`; }).join('')}</div></section>
       ${missed ? `<div class="note"><p><b>${plural(due.length, 'earlier reading')} still open.</b> You don’t have to catch up before you go on. Today’s reading counts just the same.</p><div class="links"><button class="text" data-a="day" data-v="${missed.day}">Go to ${shortDay(missed.day)}</button><button class="text" data-a="caught-up">Check them all off</button></div></div>` : ''}
       ${web(talk) ? `<section><h2>Talk about it</h2><p style="max-width:62ch">Share what stood out, ask a question, or ask for prayer with the rest of the church in Church Center.</p><a class="btn line" href="${esc(talk)}" target="_blank" rel="noopener">Open Church Center</a></section>` : ''}
       ${welcome ? `<details id="letter"><summary>Welcome to ${esc(this.cfg.planTitle)}</summary><div>${paras(welcome)}</div></details>` : ''}
@@ -398,7 +431,7 @@ class ReadingPlan extends HTMLElement {
       `<section><h2>Your settings</h2><form data-f="me"><label>Your name<input id="me-name" value="${esc(me.name)}" maxlength="60" required></label>${this.trackBoxes('me', me.tracks)}
         <label>Bible translation for the reading links<select id="me-version">${[...new Set([this.cfg.bibleVersion, ...VERSIONS])].map(v => `<option${v === this.version ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label><button class="btn">Save</button></form></section>
       ${plan.length ? `<section><h2>Daily reminder</h2><p class="soft">Puts the reading on your own calendar, so your phone reminds you.</p><div class="form"><label>Remind me at<input type="time" id="remind-at" value="${esc(t)}" data-keep></label><div class="links"><a class="btn" id="gcal" target="_blank" rel="noopener" href="${esc(this.calendar(t).google)}">Add to Google Calendar</a>${this.cfg.downloads === 'off' ? '' : '<button class="btn line" data-a="ics">iPhone or Outlook</button>'}</div></div></section>` : ''}
-      ${this.phone().app ? '' : `<section><h2>Keep it one tap away</h2>${this.homeSteps() || '<p style="max-width:66ch">On a phone, open this page and add it to your home screen. It then opens like an app.</p>'}${keep.get(APP_CARD) && this.homeSteps() ? '<p><button class="text" data-a="app-card" data-v="show">Show these steps on the Today page again</button></p>' : ''}</section>`}
+      ${this.phone().app ? '' : this.homeHelp('me') || '<section><h2>Keep it one tap away</h2><p style="max-width:66ch">On a phone, open this page and add it to your home screen. It then opens like an app.</p></section>'}
       <p><button class="text" data-a="sign-out">Sign out${this.store.demo ? ' and reset the demo' : ''}</button></p>`];
   }
   calendar(time) {
@@ -437,7 +470,8 @@ class ReadingPlan extends HTMLElement {
       else if (a === 'day' || a === 'month') { ui[a] = v; this.draw(); if (a === 'day' && this.getBoundingClientRect().top < 0) this.scrollIntoView(); }
       else if (a === 'ics') { const l = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([this.calendar(this.root.getElementById('remind-at').value || '07:00').ics], {type: 'text/calendar'})), download: 'reading-plan.ics'}); l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 10000); }
       else if (a === 'install') { const p = this.installPrompt; this.installPrompt = null; if (p) { await p.prompt(); if ((await p.userChoice).outcome === 'accepted') keep.set(APP_CARD, true); } this.draw(); }
-      else if (a === 'app-card') { keep.set(APP_CARD, v === 'hide' ? true : null); if (v === 'show') Object.assign(ui, {view: 'today', day: null}); this.draw(); if (v === 'show') this.root.getElementById('app-card')?.scrollIntoView(); }
+      else if (a === 'app-card') { keep.set(APP_CARD, true); this.draw(); }
+      else if (a === 'how') { const [w, n] = v.split('|'); Object.assign(ui, {how: w, howStep: +n || 0}); this.draw(); this.root.getElementById('how-' + w)?.scrollIntoView({block: 'nearest'}); }
       else if (a === 'skip') { await this.store.join({name: 'Alex', tracks: ['ot', 'ps', 'nt']}); await this.go('in'); }
       else if (a === 'other-email') { keep.del(PENDING); Object.assign(ui, {step: 'email', error: ''}); this.draw(); }
       else if (a === 'sign-out') { await this.store.signOut(); this.d = null; this.drafts = {}; this.saveDrafts(); this.ui = {view: 'today'}; await this.go('out'); }

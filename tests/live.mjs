@@ -47,12 +47,14 @@ await (await sel2('#name')).type('Ann');await click2('form .btn');await has2('Jo
 // An iPhone in Chrome: the code screen survives a reload, and the home-screen card shows Chrome's steps until hidden.
 const c3=await b.createBrowserContext(),g3=await c3.newPage();g3.on('pageerror',e=>errs.push(e.message));await g3.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0 Mobile/15E148 Safari/604.1');await g3.setViewport({width:390,height:844,isMobile:true,hasTouch:true});await g3.setRequestInterception(true);g3.on('request',handler);joined=true;
 const sel3=s=>g3.waitForSelector('pierce/'+s,{timeout:8000}),click3=async s=>(await sel3(s)).evaluate(x=>x.click()),txt3=()=>g3.evaluate(()=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.app').innerText),has3=s=>g3.waitForFunction(s=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.app').innerText.includes(s),{timeout:8000},s);
-await g3.goto(`http://127.0.0.1:${srv.address().port}/`);await (await sel3('#email')).type('lead@x.org');await click3('form .btn');await sel3('#code');
-await g3.reload();await has3('We sent a code to lead@x.org');await (await sel3('#code')).type('123456');await click3('form .btn');
-await has3('Put it on your phone');await has3('at the top right, next to the address');assert(!(await txt3()).includes('bottom of the screen'));if(process.env.SHOTS)await g3.screenshot({path:process.env.SHOTS+'/m-app-card.png',fullPage:true});
-await click3('[data-a=app-card][data-v=hide]');await g3.waitForFunction(()=>!document.querySelector('church-reading-plan').shadowRoot.getElementById('app-card'));
+await g3.goto(`http://127.0.0.1:${srv.address().port}/`);await has3('Put it on your home screen first');if(process.env.SHOTS)await g3.screenshot({path:process.env.SHOTS+'/1-signin.png'});await click3('[data-a=how]');await has3('Step 1 of 4');await has3('at the top right, next to the web address');assert(!(await txt3()).includes('Open the app page'));if(process.env.SHOTS)await g3.screenshot({path:process.env.SHOTS+'/2-step1.png'});
+for(const [n,s] of [[2,'tap Add to Home Screen'],[3,'Tap Add at the top right'],[4,'sign in there']]){await click3('#how-signin .btn');await has3('Step '+n+' of 4');await has3(s);if(process.env.SHOTS)await g3.screenshot({path:process.env.SHOTS+'/'+(n+1)+'-step'+n+'.png'});}
+await click3('#how-signin .text');await has3('Step 3 of 4');await click3('#how-signin .btn');await click3('#how-signin .btn');await g3.waitForFunction(()=>!document.querySelector('church-reading-plan').shadowRoot.querySelector('.mock'));
+await (await sel3('#email')).type('lead@x.org');await click3('form[data-f=email] .btn');await sel3('#code');
+await g3.reload();await has3('We sent a code to lead@x.org');assert(!(await txt3()).includes('home screen first'));await (await sel3('#code')).type('123456');await click3('form .btn');
+await has3('Put it on your phone');if(process.env.SHOTS)await g3.screenshot({path:process.env.SHOTS+'/6-today.png'});await click3('[data-a=app-card][data-v=hide]');await g3.waitForFunction(()=>!document.querySelector('church-reading-plan').shadowRoot.getElementById('how-today'));
 await g3.reload();await has3('John 3');assert(!(await txt3()).includes('Put it on your phone'));
-await click3('[data-v=me]');await has3('Show these steps on the Today page again');await click3('[data-a=app-card][data-v=show]');await has3('Put it on your phone');
+await click3('[data-v=me]');await has3('Keep it one tap away');await click3('#how-me .btn');await has3('Step 1 of 4');
 await g3.reload();await has3('John 3');assert(!(await txt3()).includes('We sent a code'));   // signed in, so the code screen is gone for good
 assert.deepEqual(errs,[]);
 console.log('LIVE passed');
