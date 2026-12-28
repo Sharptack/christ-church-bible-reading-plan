@@ -315,13 +315,14 @@ class ReadingPlan extends HTMLElement {
       [add('Add to Home screen', 'Add'), 'Tap <b>Add</b> (or <b>Install</b>).'],
       [home, last]];
     return [
-      f.chrome || f.otherBrowser
+      this.chromeSteps(f)
         ? [mock('top', `<span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi(SHARE)}`), `Tap the <b>Share</b> button at the top right, next to the web address.<span class="small">Don’t see it? Tap <b>•••</b> at the bottom right, then <b>Share</b>.</span>`]
         : [mock('top bottom', `<span>‹</span><span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi('•••')}`), `Tap <b>•••</b> at the bottom right, then <b>Share</b>.<span class="small">On some iPhones the <b>Share</b> button is right there at the bottom. Tap that instead.</span>`],
       [sheet(['Copy', 'Add to Bookmarks', '*Add to Home Screen', 'Find on Page']), 'Swipe up on the list to scroll down, then tap <b>Add to Home Screen</b>.'],
       [add('Add to Home Screen', 'Add'), 'Tap <b>Add</b> at the top right.'],
       [home, last]];
   }
+  chromeSteps(f) { return this.ui.browser ? this.ui.browser === 'chrome' : f.chrome || f.otherBrowser; }
   homeHelp(where) {
     const f = this.phone();
     if (f.app || !(f.ios || f.android) || (where !== 'me' && keep.get(APP_CARD))) return '';
@@ -336,8 +337,10 @@ class ReadingPlan extends HTMLElement {
     else if (this.ui.how !== where) body = `<div class="links"><button class="btn" data-a="how" data-v="${where}|0">Show me how</button>${hide}</div>`;
     else {
       const steps = this.howSteps(f, where), i = Math.min(this.ui.howStep || 0, steps.length - 1), [pic, say] = steps[i];
-      body = `<p class="small step">Step ${i + 1} of ${steps.length}</p>${pic}<p class="say1">${say}</p>
-        <div class="links">${i < steps.length - 1 ? `<button class="btn" data-a="how" data-v="${where}|${i + 1}">Next</button>` : `<button class="btn" data-a="how" data-v="">Done</button>`}${i ? `<button class="text" data-a="how" data-v="${where}|${i - 1}">Back</button>` : ''}</div>`;
+      const named = f.ios ? (this.chromeSteps(f) ? ['Chrome', 'safari', 'Safari'] : ['Safari', 'chrome', 'Chrome']) : null;
+      body = `<p class="small step">Step ${i + 1} of ${steps.length}${named ? ` · for ${named[0]} on iPhone` : ''}</p>${pic}<p class="say1">${say}</p>
+        <div class="links">${i < steps.length - 1 ? `<button class="btn" data-a="how" data-v="${where}|${i + 1}">Next</button>` : `<button class="btn" data-a="how" data-v="">Done</button>`}${i ? `<button class="text" data-a="how" data-v="${where}|${i - 1}">Back</button>` : ''}</div>
+        ${named && !i ? `<p class="small">Using ${named[2]} instead? <button class="text" data-a="how-browser" data-v="${where}|${named[1]}">Show the ${named[2]} steps</button></p>` : ''}`;
     }
     return `<section class="how" id="how-${where}"><h2>${title}</h2><p>${intro}</p>${body}</section>`;
   }
@@ -471,6 +474,7 @@ class ReadingPlan extends HTMLElement {
       else if (a === 'ics') { const l = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([this.calendar(this.root.getElementById('remind-at').value || '07:00').ics], {type: 'text/calendar'})), download: 'reading-plan.ics'}); l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 10000); }
       else if (a === 'install') { const p = this.installPrompt; this.installPrompt = null; if (p) { await p.prompt(); if ((await p.userChoice).outcome === 'accepted') keep.set(APP_CARD, true); } this.draw(); }
       else if (a === 'app-card') { keep.set(APP_CARD, true); this.draw(); }
+      else if (a === 'how-browser') { const [w, b] = v.split('|'); Object.assign(ui, {browser: b, how: w, howStep: 0}); this.draw(); }
       else if (a === 'how') { const [w, n] = v.split('|'); Object.assign(ui, {how: w, howStep: +n || 0}); this.draw(); this.root.getElementById('how-' + w)?.scrollIntoView({block: 'nearest'}); }
       else if (a === 'skip') { await this.store.join({name: 'Alex', tracks: ['ot', 'ps', 'nt']}); await this.go('in'); }
       else if (a === 'other-email') { keep.del(PENDING); Object.assign(ui, {step: 'email', error: ''}); this.draw(); }
