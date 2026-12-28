@@ -11,7 +11,8 @@ A web page where people sign in with their email, check off the year's readings 
 | `content/` | The 2027 plan and the welcome letter |
 | `demo-data.js` | The same content, packaged for the demo |
 | `supabase/` | Database setup. `2026-12-simplify.sql` and `2026-12-no-invite.sql` were one-time changes to the live project. |
-| `tools/build.mjs`, `tests/` | For whoever maintains the code |
+| `manifest.webmanifest`, `icons/` | What a phone needs to keep it on the home screen as an app |
+| `tools/`, `tests/` | For whoever maintains the code |
 
 ## Put it online
 
@@ -36,6 +37,16 @@ The database is ready and holds the 2027 plan. Sign-in codes go out by email, an
 ## Who can join
 
 Anyone with an email address. They get a code by email, enter it, then give their name and choose their readings. There is no invite code. People only ever see their own check marks and the church's totals, never anyone else's name or progress, so a stranger joining does no harm. Old links ending in `?invite=...` still work.
+
+## On people's phones
+
+The Netlify address (https://christchurch-reading-plan.netlify.app/) can be saved to a phone's home screen. It then opens full screen with the church crest as its icon, like an app. On a phone, the Today page shows a "Put it on your phone" card with the steps for that phone and browser, until the person hides it. On Android it is an Install button. On the Wix page, the card links to the Netlify address instead, since that is the page to save. The steps are also under the person's name.
+
+On iPhone, the home-screen app keeps its own sign-in, so people enter one more email code the first time they open it.
+
+- The icons are in `icons/`, made from the crest by `node tools/icons.mjs`.
+- The name under the icon, "One Story", is in `manifest.webmanifest` and `index.html`.
+- To use a church address instead, such as read.christchurchtn.com, add it in Netlify under **Domain management**, add the record Netlify gives you in Wix (Domains > Manage DNS), and change `appUrl` at the top of `reading-plan.js`.
 
 ## Church Center
 

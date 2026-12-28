@@ -18,6 +18,7 @@ const SETTINGS = {
   bibleVersion: 'ESV',          // default; each person can change their own
   churchCenterUrl: '',          // where people talk about the readings; empty hides the link
   siteUrl: '',                  // address to put in calendar reminders; empty = the current page
+  appUrl: 'https://christchurch-reading-plan.netlify.app/',   // the page people put on their home screen (index.html)
   supabaseUrl: '',              // https://xxxx.supabase.co
   supabaseKey: '',              // the "publishable" key (never the secret one)
   theme: 'light',               // light, dark, or auto (follow the page it sits in)
@@ -171,7 +172,7 @@ const CSS = `
 :host([theme=dark]){color-scheme:dark}:host([theme=auto]){color-scheme:inherit}
 *{box-sizing:border-box;min-width:0}
 .app{background:var(--bg);color:var(--ink);font:400 17px/1.55 'Open Sans',system-ui,sans-serif;text-align:left;min-height:100%;overflow-wrap:break-word}
-h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balance}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}.steps{padding-left:24px;display:grid;gap:8px;max-width:62ch}.share{width:1.05em;height:1.05em;vertical-align:-.15em}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(32px,5.4vw,48px)}h2{font-size:28px;color:var(--go)}h3{font-size:21px;color:var(--go)}
 a{color:var(--go)}.soft{color:var(--soft)}.small{font-size:15px}b{font-weight:600}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
@@ -222,6 +223,8 @@ const CSS_escape = s => s.replace(/["\\]/g, '\\$&');
 const paras = s => s.trim().split(/\n\s*\n/).map(x => x.startsWith('## ') ? `<h3>${esc(x.slice(3))}</h3>`
   : /^>/.test(x) ? `<blockquote class="pre">${esc(x.replace(/^> ?/gm, ''))}</blockquote>` : `<p class="pre">${esc(x)}</p>`).join('');
 const web = u => /^https:\/\//i.test(u || '');
+const APP_CARD = 'reading-plan-app-card-hidden', PENDING = 'reading-plan-code-sent';
+const SHARE = '<svg class="share" viewBox="0 0 24 24" aria-label="(a square with an arrow pointing up)" role="img"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H5.5v10.5h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ======================================================================
    SCREENS
@@ -244,6 +247,9 @@ class ReadingPlan extends HTMLElement {
     this.root.addEventListener('submit', e => { e.preventDefault(); this.submit(e.target); });
     this.root.addEventListener('input', e => { const t = e.target; if (t.dataset.keep !== undefined) { this.drafts[t.id] = t.type === 'checkbox' ? t.checked : t.value; this.saveDrafts(); } });
     this.root.addEventListener('change', e => this.changed(e.target));
+    // Android's Install button. Chrome offers it only on the page with the manifest.
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.installPrompt = e; if (this.d) this.draw(); });
+    addEventListener('appinstalled', () => { this.installPrompt = null; keep.set(APP_CARD, true); if (this.d) this.draw(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.d && Date.now() - this.loaded > 300000) this.refresh().catch(() => {}); });
     this.app.innerHTML = '<p class="wait">Opening the reading plan…</p>';
     this.store.start().then(s => this.go(s)).catch(e => this.broken(e));
@@ -251,7 +257,12 @@ class ReadingPlan extends HTMLElement {
   saveDrafts() { keep.set('reading-plan-drafts', this.drafts, 'sessionStorage'); }
   clear(...ids) { ids.forEach(i => delete this.drafts[i]); this.saveDrafts(); }
   broken(e) { console.error(e); this.app.innerHTML = `<div class="wait"><h2>The reading plan could not load</h2><p>${esc(e.message || 'Check your connection.')}</p><p style="margin-top:16px"><button class="btn" data-a="retry">Try again</button></p></div>`; }
-  async go(state) { this.ui.step = state === 'in' ? null : state === 'join' ? 'join' : 'email'; if (state === 'in') await this.refresh(); else this.draw(); }
+  async go(state) {
+    // Phones often reload a home-screen app while someone is in Mail fetching the code. Come back to the code screen.
+    const wait = keep.get(PENDING);
+    if (state === 'out' && !this.store.demo && wait?.at > Date.now() - 3600e3) { this.store.email = wait.email; state = 'code'; }
+    if (state === 'in' || state === 'join') keep.del(PENDING);
+    this.ui.step = state === 'in' ? null : state === 'join' || state === 'code' ? state : 'email'; if (state === 'in') await this.refresh(); else this.draw(); }
   async refresh() { this.d = await this.store.load(); this.loaded = Date.now(); this.draw(); }
   toast(text, undo) { clearTimeout(this.tt); this.undo = undo; this.toastEl.innerHTML = `<span>${esc(text)}</span>${undo ? '<button data-a="undo">Undo</button>' : ''}`; this.tt = setTimeout(() => this.toastEl.innerHTML = '', 6000); }
 
@@ -272,6 +283,30 @@ class ReadingPlan extends HTMLElement {
     const m = new Map();
     for (const p of this.days()) for (const t of this.mine(p)) for (const s of passages(p[t.id])) { const b = bookOf(s); m.set(b, (m.get(b) ?? true) && this.has(p, t)); }
     return [...m].filter(([, all]) => all).map(([b]) => b);
+  }
+
+  /* putting it on the home screen */
+  phone() {
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    return {ios, android: /Android/.test(ua), chrome: /CriOS/.test(ua), otherBrowser: /FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua),
+      inApp: /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|GSA\/|Line\/|Snapchat|Pinterest|Twitter/.test(ua),
+      app: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,      // already opened from the home screen
+      here: this.store.demo || !!document.querySelector('link[rel="manifest"]')};                  // this page is the one to save
+  }
+  homeSteps() {
+    const f = this.phone(), app = this.cfg.appUrl;
+    if (f.app || !(f.ios || f.android)) return '';
+    if (!f.here) return web(app) ? `<p style="max-width:62ch">The app version lives on its own page. Open it, and it shows you how.</p><a class="btn line" href="${esc(app)}">Open the app page</a>` : '';
+    if (f.inApp) return `<p style="max-width:62ch">You opened this inside another app, which can’t put it on your home screen. Tap <b>•••</b> or the compass button, choose <b>Open in ${f.ios ? 'Safari' : 'Chrome'}</b>, and you’ll see the steps there.</p>`;
+    if (f.android) return this.installPrompt ? '<button class="btn" data-a="install">Install the app</button>'
+      : '<ol class="steps"><li>Tap the menu: <b>⋮</b> at the top right in Chrome.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>';
+    const where = f.chrome ? 'at the top right, next to the address. Not there? Tap <b>•••</b> at the bottom right, then <b>Share</b>.'
+      : f.otherBrowser ? 'in your browser’s menu.' : 'at the bottom of the screen. Not there? Tap <b>•••</b> next to the address, then <b>Share</b>.';
+    return `<ol class="steps"><li>Tap the <b>Share</b> button ${SHARE} ${where}</li><li>Scroll down the list, past the row of apps, and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Then open it from the new icon. The first time, you’ll sign in with an email code once more.</li></ol>`;
+  }
+  appCard() {
+    const steps = !keep.get(APP_CARD) && this.homeSteps();
+    return steps ? `<section class="note" id="app-card"><h2 style="font-size:22px">Put it on your phone</h2><p>Add the reading plan to your home screen, and it opens like an app, one tap away.</p>${steps}<p><button class="text" data-a="app-card" data-v="hide">Hide this</button></p></section>` : '';
   }
 
   draw() {
@@ -322,7 +357,7 @@ class ReadingPlan extends HTMLElement {
         <div class="reads">${items.map(t => `<div class="read"><button class="mark${this.has(p, t) ? ' on' : ''}" role="checkbox" aria-checked="${this.has(p, t)}" data-a="mark" data-v="${p.day}|${t.id}">${TICK}<span><span class="small soft">${t.name}</span><b>${esc(p[t.id])}</b></span></button><a target="_blank" rel="noopener" aria-label="Read ${esc(p[t.id])} in the ${esc(this.version)}" href="https://www.biblegateway.com/passage/?${esc(new URLSearchParams({search: p[t.id], version: this.version}))}">Read</a></div>`).join('')}</div>
         ${open.length > 1 ? `<button class="btn line" data-a="mark-day" data-v="${p.day}">Check off all ${open.length}</button>` : !open.length ? '<p><b>All done for this day.</b></p>' : ''}</div>
         <figure>${glass(days.length, i => this.share(days[i]), `Your window: ${got} of ${all} readings done`)}<figcaption>${got} of ${all} readings done</figcaption></figure></div>`,
-      `<section><h2>${thisWeek ? 'This week' : 'Week of ' + shortDay(monday)}</h2><div class="week">${week.map(x => { const s = this.share(x); return `<button data-a="day" data-v="${x.day}" class="${s === 1 ? 'on' : s ? 'some' : ''}" aria-pressed="${x.day === p.day}" aria-label="${esc(`${longDay(x.day)}, ${s === 1 ? 'done' : s ? 'partly done' : 'not done'}`)}"><b>${fmt(x.day, {weekday: 'short'})}</b>${TICK}<span>${shortDay(x.day)}</span></button>`; }).join('')}</div></section>
+      `${this.appCard()}<section><h2>${thisWeek ? 'This week' : 'Week of ' + shortDay(monday)}</h2><div class="week">${week.map(x => { const s = this.share(x); return `<button data-a="day" data-v="${x.day}" class="${s === 1 ? 'on' : s ? 'some' : ''}" aria-pressed="${x.day === p.day}" aria-label="${esc(`${longDay(x.day)}, ${s === 1 ? 'done' : s ? 'partly done' : 'not done'}`)}"><b>${fmt(x.day, {weekday: 'short'})}</b>${TICK}<span>${shortDay(x.day)}</span></button>`; }).join('')}</div></section>
       ${missed ? `<div class="note"><p><b>${plural(due.length, 'earlier reading')} still open.</b> You don’t have to catch up before you go on. Today’s reading counts just the same.</p><div class="links"><button class="text" data-a="day" data-v="${missed.day}">Go to ${shortDay(missed.day)}</button><button class="text" data-a="caught-up">Check them all off</button></div></div>` : ''}
       ${web(talk) ? `<section><h2>Talk about it</h2><p style="max-width:62ch">Share what stood out, ask a question, or ask for prayer with the rest of the church in Church Center.</p><a class="btn line" href="${esc(talk)}" target="_blank" rel="noopener">Open Church Center</a></section>` : ''}
       ${welcome ? `<details id="letter"><summary>Welcome to ${esc(this.cfg.planTitle)}</summary><div>${paras(welcome)}</div></details>` : ''}
@@ -363,7 +398,7 @@ class ReadingPlan extends HTMLElement {
       `<section><h2>Your settings</h2><form data-f="me"><label>Your name<input id="me-name" value="${esc(me.name)}" maxlength="60" required></label>${this.trackBoxes('me', me.tracks)}
         <label>Bible translation for the reading links<select id="me-version">${[...new Set([this.cfg.bibleVersion, ...VERSIONS])].map(v => `<option${v === this.version ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label><button class="btn">Save</button></form></section>
       ${plan.length ? `<section><h2>Daily reminder</h2><p class="soft">Puts the reading on your own calendar, so your phone reminds you.</p><div class="form"><label>Remind me at<input type="time" id="remind-at" value="${esc(t)}" data-keep></label><div class="links"><a class="btn" id="gcal" target="_blank" rel="noopener" href="${esc(this.calendar(t).google)}">Add to Google Calendar</a>${this.cfg.downloads === 'off' ? '' : '<button class="btn line" data-a="ics">iPhone or Outlook</button>'}</div></div></section>` : ''}
-      <section><h2>Keep it one tap away</h2><p style="max-width:66ch">On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, open the Chrome menu and choose Add to Home screen.</p></section>
+      ${this.phone().app ? '' : `<section><h2>Keep it one tap away</h2>${this.homeSteps() || '<p style="max-width:66ch">On a phone, open this page and add it to your home screen. It then opens like an app.</p>'}${keep.get(APP_CARD) && this.homeSteps() ? '<p><button class="text" data-a="app-card" data-v="show">Show these steps on the Today page again</button></p>' : ''}</section>`}
       <p><button class="text" data-a="sign-out">Sign out${this.store.demo ? ' and reset the demo' : ''}</button></p>`];
   }
   calendar(time) {
@@ -401,8 +436,10 @@ class ReadingPlan extends HTMLElement {
       else if (a === 'undo') { const f = this.undo; this.toastEl.innerHTML = ''; await f?.(); }
       else if (a === 'day' || a === 'month') { ui[a] = v; this.draw(); if (a === 'day' && this.getBoundingClientRect().top < 0) this.scrollIntoView(); }
       else if (a === 'ics') { const l = Object.assign(document.createElement('a'), {href: URL.createObjectURL(new Blob([this.calendar(this.root.getElementById('remind-at').value || '07:00').ics], {type: 'text/calendar'})), download: 'reading-plan.ics'}); l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 10000); }
+      else if (a === 'install') { const p = this.installPrompt; this.installPrompt = null; if (p) { await p.prompt(); if ((await p.userChoice).outcome === 'accepted') keep.set(APP_CARD, true); } this.draw(); }
+      else if (a === 'app-card') { keep.set(APP_CARD, v === 'hide' ? true : null); if (v === 'show') Object.assign(ui, {view: 'today', day: null}); this.draw(); if (v === 'show') this.root.getElementById('app-card')?.scrollIntoView(); }
       else if (a === 'skip') { await this.store.join({name: 'Alex', tracks: ['ot', 'ps', 'nt']}); await this.go('in'); }
-      else if (a === 'other-email') { Object.assign(ui, {step: 'email', error: ''}); this.draw(); }
+      else if (a === 'other-email') { keep.del(PENDING); Object.assign(ui, {step: 'email', error: ''}); this.draw(); }
       else if (a === 'sign-out') { await this.store.signOut(); this.d = null; this.drafts = {}; this.saveDrafts(); this.ui = {view: 'today'}; await this.go('out'); }
     } catch (e) { console.warn(e); if (el) el.disabled = false; this.toast(e.message || 'Something went wrong. Please try again.'); }
   }
@@ -410,7 +447,7 @@ class ReadingPlan extends HTMLElement {
     const f = form.dataset.f, val = id => this.root.getElementById(id)?.value.trim() ?? '', btn = form.querySelector('.btn');
     btn.disabled = true; this.ui.error = '';
     try {
-      if (f === 'email') { await this.store.sendCode(val('email')); this.ui.step = 'code'; this.draw(); this.root.getElementById('code').focus(); }
+      if (f === 'email') { await this.store.sendCode(val('email')); keep.set(PENDING, {email: val('email'), at: Date.now()}); this.ui.step = 'code'; this.draw(); this.root.getElementById('code').focus(); }
       else if (f === 'code') await this.go(await this.store.checkCode(val('code').replace(/\s/g, '')));
       else if (f === 'join') { await this.store.join({name: val('name'), tracks: this.pickedTracks('join')}); this.clear('email', 'name'); await this.go('in'); }
       else if (f === 'me') { const tracks = this.pickedTracks('me'); this.version = val('me-version'); keep.set('reading-plan-version', this.version); await this.store.saveMe({name: val('me-name'), tracks}); await this.refresh(); this.toast('Saved'); }
