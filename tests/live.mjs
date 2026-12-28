@@ -18,14 +18,14 @@ const handler=q=>{const u=new URL(q.url());if(u.host!=='fake.supabase.co')return
  const body=q.postData()?JSON.parse(q.postData()):null;log.push([m,u.pathname+u.search,body]);const k=u.pathname.split('/').pop();
  if(k==='otp')return send({});if(k==='verify')return body.token==='123456'?send({access_token:jwt,refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:exp,user}):send({code:403,error_code:'otp_expired',msg:'Token has expired or is invalid'},403);
  if(k==='user')return send(user);
- if(k==='join_church'){if(body.p_code!=='grace')return send({message:'bad code'},400);joined=true;return send(undefined,204)}
+ if(k==='join_church'){joined=true;return send(undefined,204)}
  if(k==='members')return send(joined?[{id:U,name:'Lead',tracks:['ot','nt']}]:[]);
  if(k==='plan_days')return send([{day:t,ot:'Genesis 1-3',ps:'Psalm 1',nt:'John 3',note:''}]);
  if(k==='intros')return send(u.searchParams.get('book')==='eq.Welcome'?{body:'Welcome letter text'}:null);
  if(k==='church_progress')return send({members:2,readers:{ot:1,ps:1,nt:2},perDay:{[t]:{nt:1}}});
  if(k==='progress'){if(m==='GET')return send([...done].map(x=>({day:x.split('|')[0],track:x.split('|')[1]})));if(failProgress)return send({message:'down'},500);if(m==='POST')body.forEach(x=>done.add(x.day+'|'+x.track));else done.clear();return send(undefined,m==='POST'?201:204)}
  return send({message:'unexpected '+u.pathname},404)};g.on('request',handler);
-await g.goto(`http://127.0.0.1:${srv.address().port}/?invite=grace`);
+await g.goto(`http://127.0.0.1:${srv.address().port}/`);
 const sel=s=>g.waitForSelector('pierce/'+s,{timeout:8000}),click=async s=>(await sel(s)).evaluate(x=>x.click()),txt=()=>g.evaluate(()=>document.querySelector('church-reading-plan').shadowRoot.textContent),has=s=>g.waitForFunction(s=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.app').innerText.includes(s),{timeout:8000},s);
 await (await sel('#email')).type('lead@x.org');await click('form .btn');
 await (await sel('#code')).type('999999');await click('form .btn');await has('expired or is invalid');
@@ -33,18 +33,17 @@ await (await sel('#code')).type('123456');await click('form .btn');
 await (await sel('#name')).type('Lead');assert(!(await txt()).includes('Invite code'));await click('form .btn');
 await has('John 3');for(const s of['Manage','Talk','Ann'])assert(!(await txt()).includes(s),s);
 assert(!(await txt()).includes('Psalm 1'));await click('.mark[data-v$=nt]');await g.waitForFunction(()=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.toast').textContent.includes('finishes John'));assert.equal(done.size,1);
-const up=log.find(l=>l[0]==='POST'&&l[1].includes('/progress'));assert(decodeURIComponent(up[1]).includes('on_conflict=member_id,day,track'));assert.deepEqual(up[2],[{member_id:U,day:t,track:'nt'}]);const jc=log.find(l=>l[1].includes('join_church'))[2];assert.deepEqual(jc,{p_name:'Lead',p_tracks:['ot','ps','nt'],p_code:'grace'});
+const up=log.find(l=>l[0]==='POST'&&l[1].includes('/progress'));assert(decodeURIComponent(up[1]).includes('on_conflict=member_id,day,track'));assert.deepEqual(up[2],[{member_id:U,day:t,track:'nt'}]);const jc=log.find(l=>l[1].includes('join_church'))[2];assert.deepEqual(jc,{p_name:'Lead',p_tracks:['ot','ps','nt']});
 await g.reload();await sel('.mark.on');assert(!(await txt()).includes('Your email'));            // still signed in
 failProgress=true;await click('.mark.on');await g.waitForFunction(()=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.toast').textContent.includes('did not save'));await sel('.mark.on');
 await click('#letter summary');await has('Welcome letter text');
 await click('[data-v=together]');await has('people reading along');assert(!(await txt()).includes('Lead ('));
 await click('[data-v=helps]');await has('Blue Letter Bible');
 assert(!(await txt()).includes('Pretend today'));
-const g2=await(await b.createBrowserContext()).newPage();g2.on('pageerror',e=>errs.push(e.message));await g2.setRequestInterception(true);g2.on('request',handler);joined=false;   // the plain address asks for the invite code
+const g2=await(await b.createBrowserContext()).newPage();g2.on('pageerror',e=>errs.push(e.message));await g2.setRequestInterception(true);g2.on('request',handler);joined=false;   // old links with ?invite= still work
 const sel2=s=>g2.waitForSelector('pierce/'+s,{timeout:8000}),click2=async s=>(await sel2(s)).evaluate(x=>x.click()),has2=s=>g2.waitForFunction(s=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.app').innerText.includes(s),{timeout:8000},s);
-await g2.goto(`http://127.0.0.1:${srv.address().port}/`);await (await sel2('#email')).type('ann@x.org');await click2('form .btn');await (await sel2('#code')).type('123456');await click2('form .btn');
-await (await sel2('#name')).type('Ann');await has2('Invite code');await (await sel2('#invite')).type('nope');await click2('form .btn');await has2("bad code");
-await (await sel2("#invite")).evaluate(x=>x.value="");await (await sel2("#invite")).type("grace");await click2('form .btn');await has2('John 3');
+await g2.goto(`http://127.0.0.1:${srv.address().port}/?invite=onestory124`);await (await sel2('#email')).type('ann@x.org');await click2('form .btn');await (await sel2('#code')).type('123456');await click2('form .btn');
+await (await sel2('#name')).type('Ann');await click2('form .btn');await has2('John 3');
 assert.deepEqual(errs,[]);
 console.log('LIVE passed');
 }finally{await b.close();srv.close()}

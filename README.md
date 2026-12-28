@@ -10,7 +10,7 @@ A web page where people sign in with their email, check off the year's readings 
 | `reading-plan.js` | The whole app. This is the one file the church website needs. |
 | `content/` | The 2027 plan and the welcome letter |
 | `demo-data.js` | The same content, packaged for the demo |
-| `supabase/` | Database setup. `2026-12-simplify.sql` was a one-time change to the live project. |
+| `supabase/` | Database setup. `2026-12-simplify.sql` and `2026-12-no-invite.sql` were one-time changes to the live project. |
 | `tools/build.mjs`, `tests/` | For whoever maintains the code |
 
 ## Put it online
@@ -33,13 +33,9 @@ The database is ready and holds the 2027 plan. Sign-in codes go out by email, an
    ```
 3. **The limits.** Under **Authentication > URL Configuration**, set the Site URL to the church page above (https://www.christchurchtn.com/reading-plan). Under **Authentication > Rate Limits**, raise the email limit. It starts at 30 an hour, too few for a Sunday announcement.
 
-## The invite code
+## Who can join
 
-Anyone can ask for a sign-in code, so the invite code is what keeps strangers out. It is `invite_code` in the `settings` table in Supabase. To change it, edit it there.
-
-Put it on the end of the address so nobody has to type it: `https://www.christchurchtn.com/reading-plan?invite=CODE`. Send that link only to your people: a church email, a text, or a QR code in the bulletin. Anyone who arrives without it is asked for the code.
-
-The button on the public website should use the plain address, without the code. Otherwise anyone who clicks it can join.
+Anyone with an email address. They get a code by email, enter it, then give their name and choose their readings. There is no invite code. People only ever see their own check marks and the church's totals, never anyone else's name or progress, so a stranger joining does no harm. Old links ending in `?invite=...` still work.
 
 ## Church Center
 
@@ -67,7 +63,7 @@ Make a spreadsheet with the same columns as `content/one-story-2027.csv`: Date (
 
 ## Looking after it
 
-- To remove someone, delete them in Supabase under **Authentication > Users**. Their check marks go too. Change the invite code as well, or they can rejoin.
+- To remove someone, delete them in Supabase under **Authentication > Users**. Their check marks go too.
 - The `supabase-key` in `index.html` is the publishable key, which is meant to be public. Never put the secret key in this repository.
 
 ## For developers

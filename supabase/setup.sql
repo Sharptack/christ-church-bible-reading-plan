@@ -1,11 +1,5 @@
 -- Church reading plan: database setup for Supabase.
--- Change the value marked CHANGE ME, then run the whole file once on a new project.
-
-create table public.settings (
-  id int primary key default 1 check (id = 1),
-  invite_code text not null                             -- everyone needs this once, to join
-);
-insert into public.settings (invite_code) values ('CHANGE ME');
+-- Run the whole file once on a new project.
 
 create table public.members (
   id uuid primary key references auth.users on delete cascade,
@@ -39,13 +33,12 @@ create index on public.progress (day);
 create function public.is_member() returns boolean language sql stable security definer set search_path = '' as
 $$ select exists (select 1 from public.members where id = (select auth.uid())) $$;
 
--- Joining is the only way to become a member, and it checks the invite code.
-create function public.join_church(p_name text, p_tracks text[], p_code text) returns void
+-- Joining is the only way to become a member. Anyone who has confirmed their email can join.
+-- p_code is left over from the invite code and is ignored, so pages already open keep working.
+create function public.join_church(p_name text, p_tracks text[], p_code text default '') returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from auth.users where id = auth.uid() and email_confirmed_at is not null) then raise exception 'Please sign in first.'; end if;
-  if not exists (select 1 from public.settings where lower(invite_code) = lower(trim(coalesce(p_code, '')))) then
-    raise exception 'That invite code is not right. Check the link or email the church sent you.'; end if;
   insert into public.members (id, name, tracks) values (auth.uid(), trim(p_name), p_tracks) on conflict (id) do nothing;
 end $$;
 
@@ -64,7 +57,6 @@ begin
 end $$;
 
 -- Row level security: nothing is readable without being a member, and nobody sees anyone else.
-alter table public.settings  enable row level security;
 alter table public.members   enable row level security;
 alter table public.plan_days enable row level security;
 alter table public.progress  enable row level security;

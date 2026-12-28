@@ -7,17 +7,16 @@ create table auth.users(id uuid primary key,email text,email_confirmed_at timest
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select nullif(current_setting('app.role',true),'') $$; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint); create table storage.objects(id uuid,bucket_id text); alter table storage.objects enable row level security;
 grant usage on schema auth,storage,public to anon,authenticated,service_role; alter default privileges in schema public grant all on tables to anon,authenticated;`);return db};
-const db=await fresh();await db.exec(file('setup.sql').replace("'CHANGE ME'","'grace'"));
+const db=await fresh();await db.exec(file('setup.sql'));
 const U={lead:'00000000-0000-0000-0000-000000000001',ann:'00000000-0000-0000-0000-000000000002',out:'00000000-0000-0000-0000-000000000003'};
 for(const[k,v]of Object.entries(U))await db.query('insert into auth.users values($1,$2,now())',[v,k+'@x.org']);
 const as=async(u,q,p)=>{await db.exec(`reset role; select set_config('app.uid','${U[u]||''}',false); select set_config('app.role','${u==='svc'?'service_role':''}',false); set role ${u==='anon'?'anon':u==='svc'?'service_role':'authenticated'}`);try{return await db.query(q,p)}finally{await db.exec('reset role')}};
 let n=0;const no=async(u,q,p)=>{await assert.rejects(as(u,q,p),undefined,u+': '+q);n++};const is=(a,b)=>{assert.deepEqual(a,b);n++};
-await assert.rejects(as('out',"select join_church('X','{ot,ps,nt}','wrong')"),/invite code/);n++; await no('anon',"select join_church('X','{ot,ps,nt}','grace')");
-await as('lead',"select join_church('Lead','{ot,ps,nt}',' Grace ')"); await as('ann',"select join_church('Ann','{ps,nt}','grace')");
+await no('anon',"select join_church('X','{ot,ps,nt}')");
+await as('lead',"select join_church('Lead','{ot,ps,nt}','old code')"); await as('ann',"select join_church('Ann','{ps,nt}')");   // no invite code; an old page's code is ignored
 is((await as('ann','select name from members')).rows.map(r=>r.name),['Ann']);                                   // nobody sees anyone else
 for(const t of['members','plan_days','progress','intros'])is((await as('out',(t==='members'?'select id,name from ':'select * from ')+t)).rows.length,0);
 for(const t of['members','progress','plan_days'])await no('anon','select * from '+t);
-await no('ann','select * from settings');
 await db.exec(`insert into plan_days(day,ot,ps,nt) values('2027-01-04','Genesis 1-3','Psalm 1','Mark 1'),('2027-01-05','','','Mark 2'); insert into intros(book,body,reviewed) values('Welcome','Hello',true),('Mark','draft',false)`);
 await no('ann',"insert into plan_days(day,nt) values('2027-01-06','Mark 3')"); await no('ann',"insert into intros(book,body,reviewed) values('John','x',true)");
 is((await as('ann','select * from plan_days')).rows.length,2); is((await as('ann','select book from intros')).rows.map(x=>x.book),['Welcome']);
@@ -41,6 +40,6 @@ const shape=async d=>JSON.stringify((await d.query(`select (select json_agg(x or
  (select json_agg(x order by x) from (select table_name||'.'||column_name||':'||grantee||':'||privilege_type x from information_schema.column_privileges where table_schema='public' and grantee='authenticated') q) colgrants`)).rows[0]);
 const old=await fresh();await old.exec(execSync('git show 774090a:supabase/setup.sql',{cwd:new URL('..',import.meta.url)}).toString());
 await old.exec(`insert into auth.users values('${U.lead}','a@x.org',now()); insert into members(id,name,role) values('${U.lead}','Lead','leader'); insert into intros(book,body) values('Welcome','Hi'),('Genesis','draft')`);
-await old.exec(file('2026-12-simplify.sql'));
-is(await shape(old),await shape(db)); is((await old.query('select book,reviewed from intros')).rows,[{book:'Welcome',reviewed:true}]); is((await old.query('select invite_code from settings')).rows,[{invite_code:'CHANGE ME'}]);
+await old.exec(file('2026-12-simplify.sql'));await old.exec(file('2026-12-no-invite.sql'));
+is(await shape(old),await shape(db)); is((await old.query('select book,reviewed from intros')).rows,[{book:'Welcome',reviewed:true}]);
 console.log('SQL: '+n+' checks passed');

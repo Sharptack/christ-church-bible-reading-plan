@@ -123,7 +123,7 @@ class LiveStore {
   }
   async sendCode(email) { await this.ok(this.sb.auth.signInWithOtp({email})); this.email = email; }
   async checkCode(token) { const d = await this.ok(this.sb.auth.verifyOtp({email: this.email, token, type: 'email'})); return this.enter(d.user); }
-  async join({name, tracks, code}) { await this.ok(this.sb.rpc('join_church', {p_name: name, p_tracks: tracks, p_code: code || ''})); await this.enter(this.user); }
+  async join({name, tracks}) { await this.ok(this.sb.rpc('join_church', {p_name: name, p_tracks: tracks})); await this.enter(this.user); }
   async load() {
     const sb = this.sb, [plan, church, welcome] = await Promise.all([
       this.ok(sb.from('plan_days').select('day,ot,ps,nt,note').order('day')),
@@ -239,8 +239,6 @@ class ReadingPlan extends HTMLElement {
     this.ui = {view: 'today'};
     this.drafts = keep.get('reading-plan-drafts', 'sessionStorage') || {};     // half-typed text survives a reload
     this.version = keep.get('reading-plan-version') || this.cfg.bibleVersion;
-    const q = new URLSearchParams(location.search);
-    this.inviteCode = q.get('invite') || q.get('join') || '';
     this.store = this.cfg.supabaseUrl && this.cfg.supabaseKey ? new LiveStore(this.cfg) : new DemoStore(this.cfg);
     this.root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) this.act(b.dataset.a, b.dataset.v, b); });
     this.root.addEventListener('submit', e => { e.preventDefault(); this.submit(e.target); });
@@ -300,7 +298,6 @@ class ReadingPlan extends HTMLElement {
         <button class="text" style="justify-self:start" data-a="other-email">Use a different email or send a new code</button>`,
       join: `<h1>Welcome</h1><p>You only do this once, and you can change it later.</p>
         <form data-f="join"><label>Your name<input id="name" autocomplete="name" maxlength="60" required data-keep></label>
-        ${demo || this.inviteCode ? '' : `<label>Invite code<input id="invite" autocomplete="off" required data-keep><span class="small">It’s in the link or email ${esc(this.cfg.churchName)} sent you. Don’t have one? Ask the church office.</span></label>`}
         ${this.trackBoxes('join', ['ot', 'ps', 'nt'])}
         <p class="small">Your check marks add light to the church’s window. Nobody else sees what you have read.</p>${err}<button class="btn">Start reading</button></form>`,
     }[step];
@@ -415,7 +412,7 @@ class ReadingPlan extends HTMLElement {
     try {
       if (f === 'email') { await this.store.sendCode(val('email')); this.ui.step = 'code'; this.draw(); this.root.getElementById('code').focus(); }
       else if (f === 'code') await this.go(await this.store.checkCode(val('code').replace(/\s/g, '')));
-      else if (f === 'join') { await this.store.join({name: val('name'), tracks: this.pickedTracks('join'), code: this.inviteCode || val('invite')}); this.clear('email', 'name', 'invite'); await this.go('in'); }
+      else if (f === 'join') { await this.store.join({name: val('name'), tracks: this.pickedTracks('join')}); this.clear('email', 'name'); await this.go('in'); }
       else if (f === 'me') { const tracks = this.pickedTracks('me'); this.version = val('me-version'); keep.set('reading-plan-version', this.version); await this.store.saveMe({name: val('me-name'), tracks}); await this.refresh(); this.toast('Saved'); }
     } catch (e) { console.warn(e); const m = e.message || 'Something went wrong. Please try again.'; if (this.ui.step) { this.ui.error = m; const t = TRACKS.map(x => this.root.getElementById('join-' + x.id)?.checked); this.draw(); if (f === 'join') TRACKS.forEach((x, i) => this.root.getElementById('join-' + x.id).checked = t[i]); } else this.toast(m); }
     finally { btn.disabled = false; }
