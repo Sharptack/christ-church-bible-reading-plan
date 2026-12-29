@@ -316,7 +316,7 @@ class ReadingPlan extends HTMLElement {
       [home, last]];
     return [
       this.chromeSteps(f)
-        ? [mock('top', `<span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi(SHARE)}`), `Tap the <b>Share</b> button at the top right, next to the web address.<span class="small">Don’t see it? Tap <b>•••</b> at the bottom right, then <b>Share</b>.</span>`]
+        ? [mock('top', `${hi(SHARE)}<span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>`), `Tap the <b>Share</b> button ${SHARE} next to the web address.<span class="small">Don’t see it? Tap <b>•••</b> and then <b>Share</b>.</span>`]
         : [mock('top bottom', `<span>‹</span><span class="url">${esc(location.hostname.replace(/^www\./, '') || 'christchurchtn.com')}</span>${hi('•••')}`), `Tap <b>•••</b> at the bottom right, then <b>Share</b>.<span class="small">On some iPhones the <b>Share</b> button is right there at the bottom. Tap that instead.</span>`],
       [sheet(['Copy', 'Add to Bookmarks', '*Add to Home Screen', 'Find on Page']), 'Swipe up on the list to scroll down, then tap <b>Add to Home Screen</b>.'],
       [add('Add to Home Screen', 'Add'), 'Tap <b>Add</b> at the top right.'],
