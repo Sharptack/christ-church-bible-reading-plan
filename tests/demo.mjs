@@ -38,6 +38,28 @@ const desktop=async()=>{
 };
 const small=async()=>{const g=await open(360,740);await click(g,'[data-a=skip]');await until(g,'.mark');for(const day of['2026-12-20','2027-01-01','2027-10-30','2027-12-31'])for(const v of['today','plan','together','helps','me']){await set(g,'demo-day',day);await click(g,`[data-a=view][data-v=${v}]`);await fits(g,`360 ${day} ${v}`)}
  await $(g,`(r,e)=>{const d=window.READING_PLAN_DEMO.plan;if(d.length!==261||d[0].day!=='2027-01-01'||d[260].day!=='2027-12-31'||d[260].nt||d.find(p=>p.day==='2027-10-11').ot!=='Job 1-3'||d.filter(p=>p.ps.startsWith('Proverbs')).length!==104)throw Error('plan')}`);await click(g,'[data-a=sign-out]');await until(g,'#email')};
-await Promise.all([phone(),desktop(),small()]);
+// A plan of one's own: from books, from the church's, pasted or from a file. It still lights the church's window.
+const own=async()=>{const g=await open(390,844),toast=s=>g.waitForFunction(s=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.toast').textContent.includes(s),{timeout:8000},s);await click(g,'[data-a=skip]');await until(g,'.mark');
+ const total=async()=>{await click(g,'[data-v=together]');return +(await txt(g)).match(/([\d,]+)\s+chapters read together/)[1].replace(/,/g,'')};
+ await click(g,'[data-a=view][data-v=me]');await has(g,'Read a different plan');await click(g,'[data-a=view][data-v=myplan]');await has(g,'Your own plan');await has(g,'Your plan shows here');await fits(g,'own empty');
+ await click(g,'[data-a=own-src][data-v=books]');await set(g,'own-from','39');await set(g,'own-to','42');await set(g,'own-per','1');await click(g,'[data-a=own-fill][data-v=books]');
+ await has(g,'89 days, Fri, Mar 26, 2027 to Wed, Jul 28, 2027');await shot(g,'o-books',1);await fits(g,'own books');
+ await set(g,'own-start','2027-03-29');await has(g,'Mon, Mar 29, 2027');await click(g,'#own-wd-6');await has(g,'89 days, Mon, Mar 29, 2027 to Fri, Jul 9, 2027');
+ await click(g,'form[data-f=own] .btn');await toast('Your plan is ready');await has(g,'Coming up');let t=await txt(g);assert(t.includes('Matthew 1')&&t.includes('0 of 89 readings done')&&t.includes('your own plan'),'own today');await shot(g,'o-today',1);
+ const before=await total();await click(g,'[data-v=today]');await click(g,'.mark');await has(g,'1 of 89 readings done');assert.equal(await total(),before+1,'own chapter counts for the church');
+ t=await txt(g);assert(/13\s+people reading along/.test(t));await shot(g,'o-together');
+ await click(g,'[data-v=plan]');await has(g,'Your own plan');await has(g,'Change my plan');
+ await click(g,'[data-a=view][data-v=myplan]');await has(g,'89 days');assert((await $(g,`r=>r.getElementById('own-text').value`)).startsWith('Mon, Mar 29, 2027: Matthew 1\nTue, Mar 30: Matthew 2'),'saved plan shown as lines');
+ await g.evaluate(()=>{window.confirm=()=>true});
+ await click(g,'[data-a=own-src][data-v=church]');await click(g,'[data-a=own-fill][data-v=church]');await has(g,'261 days, Fri, Jan 1, 2027 to Fri, Dec 31, 2027');
+ await set(g,'own-text','Date,OT,NT,Note\n2027-03-26,Ruth 1-4,John 1,Good Friday\nMar 27: Psalm 1\nFeb 30: Jude\nMark 1');await has(g,'Fix this first');await has(g,'Line 4');await shot(g,'o-error');
+ await click(g,'form[data-f=own] .btn');await toast('Fix the lines');
+ const f=await g.$('pierce/#own-file');const csv=(await import('os')).tmpdir()+'/own-plan-test.csv';(await import('fs')).writeFileSync(csv,'Day,Reading\n1,Genesis 1\n2,Genesis 2\n3,Genesis 3\n');
+ await click(g,'[data-a=own-src][data-v=file]');await (await g.$('pierce/#own-file')).uploadFile(csv);await has(g,'3 days');assert.equal(await $(g,`r=>r.getElementById('own-text').value`),'Day,Reading\n1,Genesis 1\n2,Genesis 2\n3,Genesis 3\n');
+ await click(g,'form[data-f=own] .btn');await has(g,'1 of 3 readings done');assert((await txt(g)).includes('Monday, March 29'),'a check mark stays with its date when the plan changes');await g.reload();await until(g,'.mark');await has(g,'1 of 3 readings done');
+ await click(g,'[data-a=view][data-v=me]');await has(g,'following your own plan: 3 days');assert(!(await txt(g)).includes('Choose your track'));await click(g,'form[data-f=me] .btn');await toast('Saved');
+ await click(g,'[data-a=plan-church]');await toast('You are following One Story 2027');await has(g,'Deuteronomy 5-6');await click(g,'[data-a=view][data-v=me]');await click(g,'[data-a=plan-own]');await has(g,'1 of 3 readings done');
+};
+await Promise.all([phone(),desktop(),small(),own()]);
 assert.deepEqual(errs,[]);console.log('DEMO passed');
 }finally{await b.close()}

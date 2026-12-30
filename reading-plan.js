@@ -55,6 +55,62 @@ const passages = reading => reading.split(';').map(s => s.trim()).filter(Boolean
 const bookOf = p => { const b = (p.match(/^((?:[1-3]\s*)?[A-Za-z][A-Za-z ]*?)(?=\s*\d|$)/) || [, p])[1].trim(); return b === 'Psalm' ? 'Psalms' : b; };
 // "Genesis 4-7" is 4 chapters. "Proverbs 1:1-7" is verses of one chapter, so it counts as 1.
 const chapters = reading => passages(reading).reduce((n, p) => { const m = !p.includes(':') && p.match(/(\d+)\s*[-–]\s*(\d+)$/); return n + (m ? m[2] - m[1] + 1 : 1); }, 0);
+// Someone following a plan of their own has one reading a day, checked off as one.
+const OWN = {id: 'own', name: 'Your plan'};
+const BOOKS = ('Genesis 50,Exodus 40,Leviticus 27,Numbers 36,Deuteronomy 34,Joshua 24,Judges 21,Ruth 4,1 Samuel 31,2 Samuel 24,1 Kings 22,2 Kings 25,1 Chronicles 29,2 Chronicles 36,Ezra 10,Nehemiah 13,Esther 10,Job 42,Psalms 150,Proverbs 31,Ecclesiastes 12,Song of Solomon 8,Isaiah 66,Jeremiah 52,Lamentations 5,Ezekiel 48,Daniel 12,Hosea 14,Joel 3,Amos 9,Obadiah 1,Jonah 4,Micah 7,Nahum 3,Habakkuk 3,Zephaniah 3,Haggai 2,Zechariah 14,Malachi 4,' +
+  'Matthew 28,Mark 16,Luke 24,John 21,Acts 28,Romans 16,1 Corinthians 16,2 Corinthians 13,Galatians 6,Ephesians 6,Philippians 4,Colossians 4,1 Thessalonians 5,2 Thessalonians 3,1 Timothy 6,2 Timothy 4,Titus 3,Philemon 1,Hebrews 13,James 5,1 Peter 5,2 Peter 3,1 John 5,2 John 1,3 John 1,Jude 1,Revelation 22').split(',').map(x => { const m = x.match(/^(.+) (\d+)$/); return [m[1], +m[2]]; });
+const ONE_CHAPTER = new Set(BOOKS.filter(b => b[1] === 1).map(b => b[0].toLowerCase()));
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// Which pane of the church's window a day lights: that day of the church's plan, or the one before it (a Saturday lights Friday's).
+const paneOf = (plan, day) => { let p = null; for (const x of plan) { if (x.day > day) break; p = x.day; } return p && addDays(p, 7) > day ? p : null; };
+// Chapters from one book to another, so many each day: "Ruth 4; 1 Samuel 1-2".
+function bookPlan(from, to, per) {
+  const all = BOOKS.slice(from, to + 1).flatMap(([b, n]) => Array.from({length: n}, (_, i) => [b, i + 1])), out = [];
+  for (let i = 0; i < all.length; i += per) {
+    const runs = [];
+    for (const [b, c] of all.slice(i, i + per)) { const r = runs.at(-1); if (r?.[0] === b) r[2] = c; else runs.push([b, c, c]); }
+    out.push(runs.map(([b, a, z]) => ONE_CHAPTER.has(b.toLowerCase()) ? b : `${b === 'Psalms' && a === z ? 'Psalm' : b} ${a === z ? a : `${a}-${z}`}`).join('; '));
+  }
+  return out.join('\n');
+}
+// A plan someone pasted or opened, one day on each line. A line may start with a date (2027-01-04, 1/4, Jan 4, Monday, January 4, 2027)
+// or a number (Day 12:). Lines without a date go on the next day the person reads, from the start date. A date on a line by itself
+// takes the lines under it. Columns from a spreadsheet are joined; ones that aren't readings, like a note or a heading, are left out.
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], FULL_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const monthNo = w => { w = w.toLowerCase(); const i = FULL_MONTHS.indexOf(w); return i >= 0 ? i + 1 : w === 'sept' ? 9 : MONTHS.indexOf(w) + 1; };
+const WEEKDAY = '(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?,?\\s+)?', SEP = '[\\s:,\\-–—|\\t]';
+const DATE_AT = new RegExp(`^${WEEKDAY}(?:(\\d{4})-(\\d{1,2})-(\\d{1,2})|(\\d{1,2})/(\\d{1,2})(?:/(\\d{2}|\\d{4}))?|([a-z]{3,9})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?)(?=$|${SEP})${SEP}*`, 'i');
+const isReading = x => x.length <= 100 && /[a-z]/i.test(x) && !/\.\s|^(day|week)\s*\d/i.test(x) && (ONE_CHAPTER.has(x.toLowerCase()) || /^(?:[1-3]\s?)?[a-z]+\.?(?:\s+[a-z]+){0,2}\s*\d/i.test(x));
+function readPlan(text, start, weekdays) {
+  const days = new Map(), errors = [], next = d => { for (let i = 0; i < 7; i++, d = addDays(d, 1)) if (weekdays.includes(toDate(d).getDay())) return d; };
+  if (!weekdays.length) return {days: [], errors: ['Choose at least one day of the week.']};
+  let last = null, open = null;
+  text.split(/\r?\n/).forEach((line, n) => {
+    let rest = line.trim().replace(/^\uFEFF/, ''), day = null;
+    if (!rest) return;
+    const m = rest.match(DATE_AT), say = `Line ${n + 1}: “${rest.length > 40 ? rest.slice(0, 40) + '…' : rest}”`;
+    if (m && !(m[7] && !monthNo(m[7]))) {
+      const [y, mo, d] = m[1] ? [+m[1], +m[2], +m[3]] : m[4] ? [m[6] ? +m[6] % 100 + (m[6].length === 2 ? 2000 : Math.floor(+m[6] / 100) * 100) : null, +m[4], +m[5]] : [m[9] ? +m[9] : null, monthNo(m[7]), +m[8]];
+      const pick = yr => { const t = new Date(yr, mo - 1, d); return t.getMonth() === mo - 1 && t.getDate() === d ? iso(t) : null; };
+      if (y) day = pick(y);
+      else { const ref = last || start, yr = +ref.slice(0, 4), gap = x => Math.abs(toDate(x) - toDate(ref)); day = [yr - 1, yr, yr + 1].map(pick).filter(Boolean).sort((a, b) => gap(a) - gap(b))[0] || null; }   // no year: the one nearest the line before
+      if (!day) return errors.push(`${say} has a date that doesn’t exist.`);
+      rest = rest.slice(m[0].length);
+    } else rest = rest.replace(/^(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?[\s:,\-–]+)?(?:day\s*\d{1,3}\b|\d{1,3}[.):])[\s:.,\-–)]*/i, '').replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?[\s:,\-–]+/i, '');
+    const reads = rest.split(/\t|;|\s\|\s|,(?=\s*(?:[1-3]\s?)?[a-z]|\s*$|\s*,)/i).map(x => x.trim().replace(/^"|"$/g, '').trim()).filter(isReading);
+    if (day && !reads.length) { open = day; last = day; days.set(day, days.get(day) || []); return; }
+    if (!reads.length) return;
+    if (day) open = null; else day = open || next(last ? addDays(last, 1) : start);
+    if (day < '2000-01-01' || day > '2100-12-31') return errors.push(`${say} is too far from today.`);
+    days.set(day, [...(days.get(day) || []), ...reads]); last = day > (last || '') ? day : last;
+  });
+  const out = [...days].filter(([, r]) => r.length).sort(([a], [b]) => a < b ? -1 : 1).map(([day, r]) => ({day, reading: r.join('; '), chapters: Math.min(150, Math.max(1, chapters(r.join('; '))))}));
+  for (const d of out) if (d.reading.length > 300) errors.push(`${shortDay(d.day)} has more reading than fits in one day. Split it over two lines.`);
+  if (out.length > 400) errors.push(`That is ${out.length} days. A plan can have up to 400.`);
+  return {days: out, errors};
+}
+// The other way: a plan as lines someone can change. The year is shown on the first line and whenever it changes.
+const planText = days => days.map((p, i) => `${fmt(p.day, {weekday: 'short', month: 'short', day: 'numeric'})}${!i || p.day.slice(0, 4) !== days[i - 1].day.slice(0, 4) ? ', ' + p.day.slice(0, 4) : ''}: ${p.reading}`).join('\n');
 const tracksName = t => t.length === TRACKS.length ? 'The Whole Bible' : TRACKS.filter(x => t.includes(x.id)).map(x => x.name).join(' plus ');
 
 const keep = {   // browser storage that never throws
@@ -69,7 +125,7 @@ const keep = {   // browser storage that never throws
    different backend later means writing one more class like these.
    ====================================================================== */
 const KEY = 'one-story-demo-2';
-const FIELDS = ['name', 'tracks'];
+const FIELDS = ['name', 'tracks', 'plan'];
 class DemoStore {
   constructor(cfg) { this.cfg = cfg; this.demo = true; this.db = keep.get(KEY) || {}; this.db.today ||= cfg.demoToday; }
   save() { keep.set(KEY, this.db); }
@@ -85,7 +141,7 @@ class DemoStore {
   async join(me) {
     const plan = this.data.plan, past = plan.filter(p => p.day < this.db.today), skipped = [past.length - 3, past.length - 8];   // join mid-year, a little behind
     const done = past.flatMap((p, i) => TRACKS.filter(t => p[t.id] && !(skipped.includes(i) && t.id === 'ot')).map(t => `${p.day}|${t.id}`));
-    this.db = {today: this.db.today, me: {id: 'me', email: this.email || '', name: me.name, tracks: me.tracks}, done};
+    this.db = {today: this.db.today, me: {id: 'me', email: this.email || '', name: me.name, tracks: me.tracks, plan: 'church'}, done, own: []};
     this.save();
   }
   crowd() {   // invented readers whose progress follows the demo date
@@ -94,11 +150,14 @@ class DemoStore {
       .map(([r, tracks]) => ({tracks, keys: past.slice(0, Math.round(past.length * r)).flatMap(p => tracks.filter(t => p[t]).map(t => `${p.day}|${t}`))}));
   }
   async load() {
-    const {me, done} = this.db, {plan, welcome} = this.data, mine = new Set(done), mineKeys = plan.flatMap(p => me.tracks.filter(t => p[t] && mine.has(`${p.day}|${t}`)).map(t => `${p.day}|${t}`));
-    const all = [...this.crowd(), {tracks: me.tracks, keys: mineKeys}], perDay = {}, readers = {ot: 0, ps: 0, nt: 0};
+    const {me, done} = this.db, {plan, welcome} = this.data, mine = new Set(done), own = this.db.own || [], onOwn = me.plan === 'own';
+    const mineKeys = plan.flatMap(p => me.tracks.filter(t => p[t] && mine.has(`${p.day}|${t}`)).map(t => `${p.day}|${t}`));
+    const crowd = this.crowd(), all = onOwn ? crowd : [...crowd, {tracks: me.tracks, keys: mineKeys}], perDay = {}, readers = {ot: 0, ps: 0, nt: 0}, ownTotals = {chapters: 0, perDay: {}};
     for (const p of all) { p.tracks.forEach(t => readers[t]++); for (const k of p.keys) { const [d, t] = k.split('|'); (perDay[d] ??= {})[t] = (perDay[d][t] || 0) + 1; } }
-    return {me, plan, welcome, done: mine, church: {members: all.length, readers, perDay}};
+    if (onOwn) for (const o of own) { const pane = paneOf(plan, o.day); if (!pane) continue; const x = ownTotals.perDay[pane] ??= [0, 0]; x[1]++; if (mine.has(`${o.day}|own`)) { x[0]++; ownTotals.chapters += o.chapters; } }
+    return {me, plan, welcome, done: mine, own: own.map(o => ({day: o.day, own: o.reading, note: ''})), church: {members: crowd.length + 1, readers, perDay, own: ownTotals}};
   }
+  async saveOwn(days) { this.db.own = days; this.db.me.plan = 'own'; this.save(); }
   async setDone(keys, on) { const s = new Set(this.db.done); keys.forEach(k => on ? s.add(k) : s.delete(k)); this.db.done = [...s]; this.save(); }
   async saveMe(v) { for (const k of FIELDS) if (k in v) this.db.me[k] = v[k]; this.save(); }
   async signOut() { this.db = {today: this.db.today}; this.save(); }
@@ -118,27 +177,29 @@ class LiveStore {
   async enter(user) {
     this.user = user;
     navigator.storage?.persist?.().catch(() => {});
-    this.me = await this.ok(this.sb.from('members').select('id,name,tracks').eq('id', user.id).maybeSingle());
+    this.me = await this.ok(this.sb.from('members').select('id,name,tracks,plan').eq('id', user.id).maybeSingle());
     return this.me ? 'in' : 'join';
   }
   async sendCode(email) { await this.ok(this.sb.auth.signInWithOtp({email})); this.email = email; }
   async checkCode(token) { const d = await this.ok(this.sb.auth.verifyOtp({email: this.email, token, type: 'email'})); return this.enter(d.user); }
   async join({name, tracks}) { await this.ok(this.sb.rpc('join_church', {p_name: name, p_tracks: tracks})); await this.enter(this.user); }
   async load() {
-    const sb = this.sb, [plan, church, welcome] = await Promise.all([
+    const sb = this.sb, id = this.user.id, [plan, church, welcome, own] = await Promise.all([
       this.ok(sb.from('plan_days').select('day,ot,ps,nt,note').order('day')),
       this.ok(sb.rpc('church_progress')),
       this.ok(sb.from('intros').select('body').eq('book', 'Welcome').maybeSingle()),
+      this.ok(sb.from('own_days').select('day,reading').eq('member_id', id).order('day').limit(400)),
     ]);
-    const from = plan[0]?.day || '1900-01-01';
-    const done = await this.ok(sb.from('progress').select('day,track').eq('member_id', this.user.id).gte('day', from).limit(1000));
-    return {me: {...this.me, email: this.user.email}, plan, church, welcome: welcome?.body || '', done: new Set(done.map(d => `${d.day}|${d.track}`))};
+    // Only the marks for the plan the person follows: never more than a year of them.
+    const q = sb.from('progress').select('day,track').eq('member_id', id), done = await this.ok(this.me.plan === 'own' ? q.eq('track', 'own').limit(1000) : q.neq('track', 'own').gte('day', plan[0]?.day || '1900-01-01').limit(1000));
+    return {me: {...this.me, email: this.user.email}, plan, church, welcome: welcome?.body || '', done: new Set(done.map(d => `${d.day}|${d.track}`)), own: own.map(o => ({day: o.day, own: o.reading, note: ''}))};
   }
   async setDone(keys, on) {
     const rows = keys.map(k => { const [day, track] = k.split('|'); return {member_id: this.user.id, day, track}; }), t = () => this.sb.from('progress');
     if (on) await this.ok(t().upsert(rows, {onConflict: 'member_id,day,track', ignoreDuplicates: true}));
-    else await Promise.all(TRACKS.map(({id}) => rows.filter(r => r.track === id).map(r => r.day)).map((days, i) => days.length && this.ok(t().delete().eq('member_id', this.user.id).eq('track', TRACKS[i].id).in('day', days))));
+    else await Promise.all([...new Set(rows.map(r => r.track))].map(tr => this.ok(t().delete().eq('member_id', this.user.id).eq('track', tr).in('day', rows.filter(r => r.track === tr).map(r => r.day)))));
   }
+  async saveOwn(days) { await this.ok(this.sb.rpc('save_own_plan', {p_days: days})); this.me.plan = 'own'; }
   async saveMe(v) { const set = Object.fromEntries(FIELDS.filter(k => k in v).map(k => [k, v[k]])); await this.ok(this.sb.from('members').update(set).eq('id', this.user.id)); Object.assign(this.me, set); }
   async signOut() { await this.sb.auth.signOut({scope: 'local'}); }
 }
@@ -208,11 +269,13 @@ nav{display:flex;gap:0 26px;flex-wrap:wrap}nav button{min-height:46px;border-bot
 .note{background:var(--tint);border-radius:6px;padding:20px 22px;display:grid;gap:10px}.note p{max-width:70ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:40px;padding:6px 15px;border-radius:22px;background:var(--tint);font-size:15px;font-weight:600;display:inline-flex;align-items:center}button.chip{min-height:44px}.chip[aria-pressed=true]{background:var(--go);color:var(--on-go)}
 .rows{list-style:none}.rows>li{border-bottom:1px solid var(--line)}
-.day{display:grid;grid-template-columns:96px repeat(3,minmax(0,1fr));gap:0 14px;align-items:center;padding:5px 0}.day.now{background:var(--tint);box-shadow:-12px 0 var(--tint),12px 0 var(--tint)}.day p{grid-column:2/-1;padding-bottom:6px}
+.day{display:grid;grid-template-columns:96px repeat(var(--n,3),minmax(0,1fr));gap:0 14px;align-items:center;padding:5px 0}.day.now{background:var(--tint);box-shadow:-12px 0 var(--tint),12px 0 var(--tint)}.day p{grid-column:2/-1;padding-bottom:6px}
 .day button{display:flex;gap:12px;align-items:center;text-align:left;min-height:48px;line-height:1.3}.day.heads{font-size:15px;font-weight:600;color:var(--soft)}
 form,.form{display:grid;gap:14px;max-width:640px}label{display:grid;gap:5px;font-weight:600;font-size:15px}fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}legend{font-weight:600;font-size:15px;padding:0}
-input:not([type=checkbox]),select{width:100%;min-height:48px;padding:10px 12px;font-size:17px;font-weight:400;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 12px;font-size:17px;font-weight:400;border:1.5px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}
 .tick{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;min-height:44px;padding:6px 0}.tick input{width:24px;height:24px;flex:none;margin:1px 0 0;accent-color:#7d55a3}.tick .about{display:block;line-height:1.4}
+textarea{resize:vertical;line-height:1.5;font-family:inherit;font-size:16px}.wds{display:flex;flex-wrap:wrap;gap:0 18px}.wds .tick{min-height:40px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.peek{list-style:none;display:grid;gap:2px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .pre{white-space:pre-wrap}details>div h3{margin-top:14px}blockquote{margin:0;padding-left:18px;border-left:3px solid var(--line);font-style:italic}
 .helps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}.help{background:var(--tint);border-radius:6px;padding:20px;display:grid;gap:8px;align-content:start;justify-items:start}
 details{border-bottom:1px solid var(--line)}summary{min-height:52px;display:flex;align-items:center;gap:12px;cursor:pointer;font:400 20px/1.2 var(--serif);color:var(--go);list-style:none}summary::-webkit-details-marker{display:none}summary::before{content:'+';font:400 26px/1 'Open Sans',sans-serif;width:18px}details[open]>summary::before{content:'–'}details>div{padding:0 0 18px 30px;display:grid;gap:10px;max-width:72ch}
@@ -254,7 +317,7 @@ class ReadingPlan extends HTMLElement {
     this.store = this.cfg.supabaseUrl && this.cfg.supabaseKey ? new LiveStore(this.cfg) : new DemoStore(this.cfg);
     this.root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) this.act(b.dataset.a, b.dataset.v, b); });
     this.root.addEventListener('submit', e => { e.preventDefault(); this.submit(e.target); });
-    this.root.addEventListener('input', e => { const t = e.target; if (t.dataset.keep !== undefined) { this.drafts[t.id] = t.type === 'checkbox' ? t.checked : t.value; this.saveDrafts(); } });
+    this.root.addEventListener('input', e => { const t = e.target; if (t.dataset.keep !== undefined) { this.drafts[t.id] = t.type === 'checkbox' ? t.checked : t.value; this.saveDrafts(); } if (t.id?.startsWith('own-')) this.ownPreview(); });
     this.root.addEventListener('change', e => this.changed(e.target));
     // Android's Install button. Chrome offers it only on the page with the manifest.
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.installPrompt = e; if (this.d) this.draw(); });
@@ -277,11 +340,14 @@ class ReadingPlan extends HTMLElement {
 
   /* facts the screens share. A check mark is "2027-01-01|ot": a day and a column. */
   get today() { return this.store.today(); }
-  mine(p) { return TRACKS.filter(t => this.d.me.tracks.includes(t.id) && p[t.id]); }
+  onOwn() { return this.d.me.plan === 'own'; }
+  cols() { return this.onOwn() ? [OWN] : TRACKS.filter(t => this.d.me.tracks.includes(t.id)); }
+  mine(p) { return this.cols().filter(t => p[t.id]); }
   has(p, t) { return this.d.done.has(`${p.day}|${t.id}`); }
   share(p) { const m = this.mine(p); return m.length ? m.filter(t => this.has(p, t)).length / m.length : 0; }
   open(p) { return this.mine(p).filter(t => !this.has(p, t)).map(t => `${p.day}|${t.id}`); }
-  days() { return this.d.plan.filter(p => this.mine(p).length); }
+  days() { return (this.onOwn() ? this.d.own : this.d.plan).filter(p => this.mine(p).length); }
+  planName() { return this.onOwn() ? 'Your own plan' : this.cfg.planTitle; }
   behind() { return this.days().filter(p => p.day < this.today).flatMap(p => this.open(p)); }
   tally() { const a = this.days().flatMap(p => this.mine(p).map(t => this.has(p, t))); return [a.filter(Boolean).length, a.length]; }
   focusDay() {
@@ -353,6 +419,7 @@ class ReadingPlan extends HTMLElement {
     for (const id of opened) if (id) { const x = this.root.getElementById(id); if (x) x.open = true; }
     const back = mark && this.root.querySelector(mark);
     if (back) { back.focus({preventScroll: true}); if (sel !== null) try { back.setSelectionRange(sel, sel); } catch {} }
+    this.ownPreview();
   }
   demoBar() { return this.store.demo ? `<div class="demo"><div class="in"><span>Demo: the other readers are samples.</span><label>Pretend today is <input type="date" id="demo-day" value="${this.today}"></label></div></div>` : ''; }
   brand() { return this.cfg.logo === 'off' ? `<b>${esc(this.cfg.planTitle)}</b>` : LOGO; }
@@ -370,7 +437,8 @@ class ReadingPlan extends HTMLElement {
       join: `<h1>Welcome</h1><p>You only do this once, and you can change it later.</p>
         <form data-f="join"><label>Your name<input id="name" autocomplete="name" maxlength="60" required data-keep></label>
         ${this.trackBoxes('join', ['ot', 'ps', 'nt'])}
-        <p class="small">Your check marks add light to the church’s window. Nobody else sees what you have read.</p>${err}<button class="btn">Start reading</button></form>`,
+        <p class="small">Your check marks add light to the church’s window. Nobody else sees what you have read.</p>
+        <p class="small">Following a different plan? Start here, then tap your name at the top to bring yours in.</p>${err}<button class="btn">Start reading</button></form>`,
     }[step];
     return `<div class="head"><div class="in"><div class="top" style="padding-bottom:14px">${this.brand()}</div></div></div><div class="band"><div class="in hero sign"><div class="say">${part}</div><figure>${glass(261, i => i < 170 ? 1 : 0, 'A round stained-glass window around the church crest, partly lit')}</figure></div></div>${this.demoBar()}`;
   }
@@ -382,10 +450,11 @@ class ReadingPlan extends HTMLElement {
       <div class="band"><div class="in">${hero}</div></div><div class="page"><div class="in">${body}</div></div>${this.demoBar()}`;
   }
   head(h, p = '') { return `<div class="title"><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>`; }
-  empty() { return [this.head('No plan yet'), '<p>The readings have not been added yet. Check back soon.</p>']; }
+  empty() { return this.onOwn() ? [this.head('Your plan is empty'), '<div class="links"><button class="btn" data-a="view" data-v="myplan">Make my own plan</button><button class="text" data-a="plan-church">Follow the church’s plan</button></div>']
+    : [this.head('No plan yet'), '<p>The readings have not been added yet. Check back soon.</p>']; }
 
   todayView() {
-    const {plan, me, welcome} = this.d; if (!plan.length) return this.empty();
+    const {me, welcome} = this.d; if (!this.days().length) return this.empty();
     const p = this.focusDay(), items = this.mine(p), open = this.open(p), due = this.behind(), books = this.books(), [got, all] = this.tally(), days = this.days();
     const monday = mondayOf(p.day), week = days.filter(x => x.day >= monday && x.day < addDays(monday, 7)), thisWeek = monday === mondayOf(this.today);
     const missed = due.length && days.find(x => x.day < this.today && this.open(x).length), talk = this.cfg.churchCenterUrl;
@@ -398,29 +467,31 @@ class ReadingPlan extends HTMLElement {
       ${web(talk) ? `<section><h2>Talk about it</h2><p style="max-width:62ch">Share what stood out, ask a question, or ask for prayer with the rest of the church in Church Center.</p><a class="btn line" href="${esc(talk)}" target="_blank" rel="noopener">Open Church Center</a></section>` : ''}
       ${welcome ? `<details id="letter"><summary>Welcome to ${esc(this.cfg.planTitle)}</summary><div>${paras(welcome)}</div></details>` : ''}
       ${books.length ? `<section><h2>Books you’ve finished</h2><div class="chips">${books.map(b => `<span class="chip">${esc(b)}</span>`).join('')}</div></section>` : ''}
-      <p class="soft small">You are reading: ${tracksName(me.tracks)}. <button class="text" data-a="view" data-v="me">Change what I read</button></p>`];
+      <p class="soft small">${this.onOwn() ? 'You are reading your own plan. <button class="text" data-a="view" data-v="myplan">Change my plan</button>' : `You are reading: ${tracksName(me.tracks)}. <button class="text" data-a="view" data-v="me">Change what I read</button>`}</p>`];
   }
 
   plan() {
     const days = this.days(), due = this.behind(), [got, all] = this.tally(); if (!days.length) return this.empty();
     const months = [...new Set(days.map(p => p.day.slice(0, 7)))], cur = months.includes(this.ui.month) ? this.ui.month : months.filter(m => m <= this.today.slice(0, 7)).at(-1) || months[0];
-    const rows = days.filter(p => p.day.startsWith(cur)), cols = TRACKS.filter(t => this.d.me.tracks.includes(t.id));
-    return [this.head(esc(this.cfg.planTitle), `${got} of ${plural(all, 'reading')} done`),
+    const rows = days.filter(p => p.day.startsWith(cur)), cols = this.cols();
+    return [this.head(esc(this.planName()), `${got} of ${plural(all, 'reading')} done`),
       `<div class="chips" role="group" aria-label="Month">${months.map(m => `<button class="chip" data-a="month" data-v="${m}" aria-pressed="${m === cur}">${fmt(m + '-01', {month: 'short'})}</button>`).join('')}</div>
-      <section><h2>${fmt(cur + '-01', {month: 'long', year: 'numeric'})}</h2><ul class="rows"><li class="day heads"><span>Date</span>${cols.map(t => `<span>${t.name}</span>`).join('')}</li>
+      <section><h2>${fmt(cur + '-01', {month: 'long', year: 'numeric'})}</h2><ul class="rows" style="--n:${cols.length}"><li class="day heads"><span>Date</span>${cols.map(t => `<span>${t.name}</span>`).join('')}</li>
       ${rows.map(p => `<li class="day${p.day === this.today ? ' now' : ''}"><b>${fmt(p.day, {weekday: 'short'})} ${+p.day.slice(8)}${p.day === this.today ? ' (today)' : ''}</b>${cols.map(t => p[t.id] ? `<button class="${this.has(p, t) ? 'on' : ''}" role="checkbox" aria-checked="${this.has(p, t)}" data-a="mark" data-v="${p.day}|${t.id}">${TICK}<span>${esc(p[t.id])}</span></button>` : '<span></span>').join('')}${p.note ? `<p class="soft small">${esc(p.note)}</p>` : ''}</li>`).join('')}</ul></section>
-      ${due.length ? `<div class="note"><p>Already read these on paper or somewhere else? Check off all ${plural(due.length, 'earlier reading')} at once.</p><button class="btn line" data-a="caught-up">Check off everything before today</button></div>` : ''}`];
+      ${due.length ? `<div class="note"><p>Already read these on paper or somewhere else? Check off all ${plural(due.length, 'earlier reading')} at once.</p><button class="btn line" data-a="caught-up">Check off everything before today</button></div>` : ''}
+      <p class="soft small">${this.onOwn() ? '<button class="text" data-a="view" data-v="myplan">Change my plan</button>' : 'Following a different plan? <button class="text" data-a="view" data-v="myplan">Make my own plan</button>'}</p>`];
   }
 
-  total() { const {plan, church: c} = this.d; return plan.reduce((n, p) => n + TRACKS.reduce((m, t) => m + (c.perDay[p.day]?.[t.id] || 0) * (p[t.id] ? chapters(p[t.id]) : 0), 0), 0); }
+  total() { const {plan, church: c} = this.d; return (c.own?.chapters || 0) + plan.reduce((n, p) => n + TRACKS.reduce((m, t) => m + (c.perDay[p.day]?.[t.id] || 0) * (p[t.id] ? chapters(p[t.id]) : 0), 0), 0); }
   // The whole church at once: no names, and no counts for a single day, so nobody is compared.
   together() {
     const {plan, church: c} = this.d;
-    const light = p => { const t = TRACKS.filter(t => p[t.id]), of = t.reduce((n, t) => n + c.readers[t.id], 0); return of ? t.reduce((n, t) => n + (c.perDay[p.day]?.[t.id] || 0), 0) / of : 0; };
+    // Readers of the church's plan, and readers of their own who had a reading that day, so each pane shows the share of them who read.
+    const light = p => { const t = TRACKS.filter(t => p[t.id]), [read, due] = c.own?.perDay[p.day] || [0, 0], of = t.reduce((n, t) => n + c.readers[t.id], 0) + due; return of ? (t.reduce((n, t) => n + (c.perDay[p.day]?.[t.id] || 0), 0) + read) / of : 0; };
     return [`<div class="hero"><div class="say"><h1>Our window</h1><p>Each pane is one day of the plan. It glows brighter as more of us read it.</p>
         <div class="nums"><div><b>${this.total().toLocaleString('en-US')}</b>chapters read together</div><div><b>${c.members.toLocaleString('en-US')}</b>${c.members === 1 ? 'person' : 'people'} reading along</div></div></div>
         <figure>${glass(plan.length, i => light(plan[i]), `Church window: ${this.total()} chapters read together`)}</figure></div>`,
-      `<p style="max-width:62ch">Every check mark from anyone in ${esc(this.cfg.churchName)} adds a little light. Nobody’s name is shown, and nobody is ranked. If you are behind, start with today. Every reading counts.</p>`];
+      `<p style="max-width:62ch">Every check mark from anyone in ${esc(this.cfg.churchName)} adds a little light, whichever plan they follow. Nobody’s name is shown, and nobody is ranked. If you are behind, start with today. Every reading counts.</p>`];
   }
 
   helps() {
@@ -429,13 +500,59 @@ class ReadingPlan extends HTMLElement {
   }
 
   me() {
-    const {me, plan} = this.d, t = this.drafts['remind-at'] || '07:00';
+    const {me, own} = this.d, t = this.drafts['remind-at'] || '07:00', mine = this.onOwn();
+    const which = mine ? `<section><h2>Your plan</h2><p>You are following your own plan: ${plural(own.length, 'day')}, ${shortDay(own[0]?.day || this.today)} to ${shortDay(own.at(-1)?.day || this.today)}. Your check marks still light the church’s window.</p>
+        <div class="links"><button class="btn" data-a="view" data-v="myplan">Change my plan</button><button class="text" data-a="plan-church">Follow ${esc(this.cfg.planTitle)} instead</button></div></section>`
+      : `<section><h2>Read a different plan</h2><p style="max-width:66ch">Following another plan, or want to change this one to suit you? Bring yours in or make one. Your check marks still light the church’s window.</p>
+        <div class="links"><button class="btn line" data-a="view" data-v="myplan">Make my own plan</button>${own.length ? '<button class="text" data-a="plan-own">Go back to my own plan</button>' : ''}</div></section>`;
     return [this.head(esc(me.name), esc(me.email)),
-      `<section><h2>Your settings</h2><form data-f="me"><label>Your name<input id="me-name" value="${esc(me.name)}" maxlength="60" required></label>${this.trackBoxes('me', me.tracks)}
+      `<section><h2>Your settings</h2><form data-f="me"><label>Your name<input id="me-name" value="${esc(me.name)}" maxlength="60" required></label>${mine ? '' : this.trackBoxes('me', me.tracks)}
         <label>Bible translation for the reading links<select id="me-version">${[...new Set([this.cfg.bibleVersion, ...VERSIONS])].map(v => `<option${v === this.version ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label><button class="btn">Save</button></form></section>
-      ${plan.length ? `<section><h2>Daily reminder</h2><p class="soft">Puts the reading on your own calendar, so your phone reminds you.</p><div class="form"><label>Remind me at<input type="time" id="remind-at" value="${esc(t)}" data-keep></label><div class="links"><a class="btn" id="gcal" target="_blank" rel="noopener" href="${esc(this.calendar(t).google)}">Add to Google Calendar</a>${this.cfg.downloads === 'off' ? '' : '<button class="btn line" data-a="ics">iPhone or Outlook</button>'}</div></div></section>` : ''}
+      ${which}
+      ${this.days().length ? `<section><h2>Daily reminder</h2><p class="soft">Puts the reading on your own calendar, so your phone reminds you.</p><div class="form"><label>Remind me at<input type="time" id="remind-at" value="${esc(t)}" data-keep></label><div class="links"><a class="btn" id="gcal" target="_blank" rel="noopener" href="${esc(this.calendar(t).google)}">Add to Google Calendar</a>${this.cfg.downloads === 'off' ? '' : '<button class="btn line" data-a="ics">iPhone or Outlook</button>'}</div></div></section>` : ''}
       ${this.phone().app ? '' : this.homeHelp('me') || '<section><h2>Keep it one tap away</h2><p style="max-width:66ch">On a phone, open this page and add it to your home screen. It then opens like an app.</p></section>'}
       <p><button class="text" data-a="sign-out">Sign out${this.store.demo ? ' and reset the demo' : ''}</button></p>`];
+  }
+  /* ---------- a plan of one's own: start from the church's, from books, or from one already made, then change any line ---------- */
+  myplan() {
+    const {src} = this.ui, d = this.drafts, start = this.ownStart(), wd = i => d['own-wd-' + i] ?? (i > 0 && i < 6);
+    const opt = (k, t) => `<button class="chip" data-a="own-src" data-v="${k}" aria-pressed="${src === k}">${t}</button>`;
+    const books = sel => BOOKS.map(([b], i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(b)}</option>`).join('');
+    const how = {
+      church: `<p>This copies the church’s readings for what you read now into the box below. Then change any line: take out days, move readings, or add your own.</p><button class="btn line" data-a="own-fill" data-v="church">Copy the church’s plan</button>`,
+      books: `<div class="pair"><label>From<select id="own-from" data-keep>${books(0)}</select></label><label>To<select id="own-to" data-keep>${books(65)}</select></label></div>
+        <label>Chapters each day<select id="own-per" data-keep>${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button class="btn line" data-a="own-fill" data-v="books">Fill in my plan</button>`,
+      file: `<p>Paste it into the box below, one day on each line. Or open the file, if it is a spreadsheet saved as CSV or a text file.</p><span class="btn line file">Open a file<input type="file" id="own-file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Open a file"></span>`}[src];
+    return [this.head('Your own plan', 'Read on your own schedule. Your check marks still light the church’s window and count in its totals.'),
+      `<section><h2>Start with</h2><div class="chips" role="group" aria-label="Start with">${opt('church', 'The church’s plan, changed')}${opt('books', 'Books I choose')}${opt('file', 'A plan I already have')}</div>${how ? `<div class="form">${how}</div>` : ''}</section>
+      <section><h2>Your plan</h2><form data-f="own" class="form" novalidate>
+        <label>One day on each line<textarea id="own-text" rows="12" spellcheck="false" data-keep placeholder="Jan 4: Genesis 1-3; Matthew 1&#10;Jan 5: Genesis 4-7; Matthew 2">${esc(planText(this.d.own.map(p => ({day: p.day, reading: p.own}))))}</textarea></label>
+        <p class="small soft">A line can start with a date, like <b>Jan 4</b> or <b>1/4</b>. Lines without a date go on the next day you read, starting here:</p>
+        <label>Start on<input type="date" id="own-start" value="${start}" data-keep></label>
+        <fieldset><legend>Days you read</legend><div class="wds">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label class="tick"><input type="checkbox" id="own-wd-${i}" data-keep${wd(i) ? ' checked' : ''}>${WEEK[i]}</label>`).join('')}</div></fieldset>
+        <div class="note" id="own-preview" aria-live="polite"></div>
+        <div class="links"><button class="btn">Use this plan</button><button type="button" class="text" data-a="view" data-v="${this.onOwn() ? 'today' : 'me'}">Cancel</button></div></form></section>`];
+  }
+  ownStart() { const first = this.d.own[0]?.day, church = this.d.plan[0]?.day; return first || (church && church > this.today ? church : this.today); }
+  readOwn() {
+    const v = id => this.root.getElementById(id);
+    return readPlan(v('own-text').value, v('own-start').value || this.ownStart(), [0, 1, 2, 3, 4, 5, 6].filter(i => v('own-wd-' + i).checked));
+  }
+  ownPreview() {
+    const el = this.root.getElementById('own-preview'); if (!el) return;
+    if (!this.root.getElementById('own-text').value.trim()) return el.innerHTML = '<p class="soft">Your plan shows here once there is something in the box.</p>';
+    const {days, errors} = this.readOwn(), long = d => fmt(d, {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+    if (errors.length) return el.innerHTML = `<p class="bad"><b>Fix ${errors.length === 1 ? 'this' : 'these'} first</b></p><ul class="peek bad">${errors.slice(0, 4).map(e => `<li>${esc(e)}</li>`).join('')}${errors.length > 4 ? `<li>and ${errors.length - 4} more</li>` : ''}</ul>`;
+    if (!days.length) return el.innerHTML = '<p class="bad">No readings found yet. Write one day on each line, like <b>Genesis 1-3; Matthew 1</b>.</p>';
+    const out = days.filter(p => !paneOf(this.d.plan, p.day)).length, ch = days.reduce((n, p) => n + p.chapters, 0);
+    el.innerHTML = `<p><b>${plural(days.length, 'day')}</b>, ${esc(long(days[0].day))} to ${esc(long(days.at(-1).day))}. About ${plural(Math.round(ch / days.length * 10) / 10, 'chapter')} a day.</p>
+      <ul class="peek small">${days.slice(0, 3).map(p => `<li><b>${esc(shortDay(p.day))}</b> ${esc(p.reading)}</li>`).join('')}${days.length > 3 ? '<li>…</li>' : ''}</ul>
+      ${out ? `<p class="small soft">${out === days.length ? 'None of these days fall within' : `${plural(out, 'day')} ${out === 1 ? 'falls' : 'fall'} outside`} ${esc(this.cfg.planTitle)}, so ${out === days.length ? 'they' : out === 1 ? 'it' : 'those'} won’t light the church’s window.</p>` : ''}`;
+  }
+  ownFill(text) {
+    const ta = this.root.getElementById('own-text');
+    if (ta.value.trim() && ta.value.trim() !== text.trim() && !confirm('Replace what is in the box with this?')) return;
+    ta.value = text; this.drafts['own-text'] = text; this.saveDrafts(); this.ownPreview(); ta.scrollIntoView({block: 'nearest'});
   }
   calendar(time) {
     const plan = this.days(), left = plan.filter(p => p.day >= this.today), use = left.length ? left : plan, c = s => s.replace(/-/g, '');
@@ -443,7 +560,7 @@ class ReadingPlan extends HTMLElement {
     const endAt = new Date(toDate(start).setHours(+h, +m + 15)), to = `${c(iso(endAt))}T${pad(endAt.getHours())}${pad(endAt.getMinutes())}00`;
     const days = [...new Set(use.map(p => toDate(p.day).getDay()))].sort().map(d => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][d]).join(',');
     const rule = `RRULE:FREQ=WEEKLY;BYDAY=${days};UNTIL=${c(use.at(-1).day)}T235959`, url = this.cfg.siteUrl || location.origin + location.pathname;
-    const name = `${this.cfg.planTitle}, ${this.cfg.churchName}`, text = s => s.replace(/([\\;,])/g, '\\$1');
+    const name = this.onOwn() ? 'My Bible reading' : `${this.cfg.planTitle}, ${this.cfg.churchName}`, text = s => s.replace(/([\\;,])/g, '\\$1');
     return {google: 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: name, details: url, dates: `${from}/${to}`, recur: rule}),
       ics: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Church Reading Plan//EN', 'BEGIN:VEVENT', `UID:reading-plan-${start}@reading-plan`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${from}`, `DTEND:${to}`, rule, `SUMMARY:${text(name)}`, `DESCRIPTION:${text(url)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Time to read', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')};
   }
@@ -452,7 +569,12 @@ class ReadingPlan extends HTMLElement {
   async mark(keys, on) {
     const before = new Set(this.books()), {done, church: c} = this.d, change = keys.filter(k => done.has(k) !== on);
     const apply = v => {
-      for (const k of change) { const [d, t] = k.split('|'); v ? done.add(k) : done.delete(k); const x = c.perDay[d] ??= {}; x[t] = Math.max(0, (x[t] || 0) + (v ? 1 : -1)); }
+      for (const k of change) {
+        const [d, t] = k.split('|'), n = v ? 1 : -1; v ? done.add(k) : done.delete(k);
+        if (t !== 'own') { const x = c.perDay[d] ??= {}; x[t] = Math.max(0, (x[t] || 0) + n); continue; }
+        const pane = paneOf(this.d.plan, d), o = c.own ??= {chapters: 0, perDay: {}};    // a day of one's own plan lights the church's pane for it
+        if (pane) { const x = o.perDay[pane] ??= [0, 0]; x[0] = Math.max(0, x[0] + n); o.chapters = Math.max(0, o.chapters + n * Math.max(1, chapters(this.d.own.find(p => p.day === d)?.own || ''))); }
+      }
       this.draw();
     };
     apply(on);   // show it at once, then save
@@ -467,7 +589,11 @@ class ReadingPlan extends HTMLElement {
       if (a === 'retry') location.reload();
       else if (a === 'view') { Object.assign(ui, {view: v, day: null}); this.draw(); if (this.getBoundingClientRect().top < 0) this.scrollIntoView(); }
       else if (a === 'mark') await this.mark([v], !this.d.done.has(v));
-      else if (a === 'mark-day') await this.mark(this.open(this.d.plan.find(p => p.day === v)), true);
+      else if (a === 'mark-day') await this.mark(this.open(this.days().find(p => p.day === v)), true);
+      else if (a === 'own-src') { ui.src = v; this.draw(); }
+      else if (a === 'own-fill' && v === 'church') { const days = this.d.plan.map(p => ({day: p.day, reading: TRACKS.filter(t => this.d.me.tracks.includes(t.id) && p[t.id]).map(t => p[t.id]).join('; ')})).filter(p => p.reading); this.ownFill(planText(days)); }
+      else if (a === 'own-fill') { const n = id => +this.root.getElementById(id).value, [from, to] = [n('own-from'), n('own-to')].sort((x, y) => x - y); this.ownFill(bookPlan(from, to, n('own-per'))); }
+      else if (a === 'plan-church' || a === 'plan-own') { await this.store.saveMe({plan: a === 'plan-own' ? 'own' : 'church'}); Object.assign(ui, {view: 'today', day: null}); await this.refresh(); this.toast(a === 'plan-own' ? 'You are back on your own plan' : `You are following ${this.cfg.planTitle}`); }
       else if (a === 'caught-up') await this.mark(this.behind(), true);
       else if (a === 'undo') { const f = this.undo; this.toastEl.innerHTML = ''; await f?.(); }
       else if (a === 'day' || a === 'month') { ui[a] = v; this.draw(); if (a === 'day' && this.getBoundingClientRect().top < 0) this.scrollIntoView(); }
@@ -488,13 +614,24 @@ class ReadingPlan extends HTMLElement {
       if (f === 'email') { await this.store.sendCode(val('email')); keep.set(PENDING, {email: val('email'), at: Date.now()}); this.ui.step = 'code'; this.draw(); this.root.getElementById('code').focus(); }
       else if (f === 'code') await this.go(await this.store.checkCode(val('code').replace(/\s/g, '')));
       else if (f === 'join') { await this.store.join({name: val('name'), tracks: this.pickedTracks('join')}); this.clear('email', 'name'); await this.go('in'); }
-      else if (f === 'me') { const tracks = this.pickedTracks('me'); this.version = val('me-version'); keep.set('reading-plan-version', this.version); await this.store.saveMe({name: val('me-name'), tracks}); await this.refresh(); this.toast('Saved'); }
+      else if (f === 'me') { const tracks = this.onOwn() ? this.d.me.tracks : this.pickedTracks('me'); this.version = val('me-version'); keep.set('reading-plan-version', this.version); await this.store.saveMe({name: val('me-name'), tracks}); await this.refresh(); this.toast('Saved'); }
+      else if (f === 'own') {
+        const {days, errors} = this.readOwn();
+        if (errors.length || !days.length) { this.ownPreview(); this.root.getElementById('own-preview').scrollIntoView({block: 'nearest'}); throw new Error(errors.length ? 'Fix the lines shown in red first.' : 'There are no readings in the box yet.'); }
+        await this.store.saveOwn(days); this.clear(...Object.keys(this.drafts).filter(k => k.startsWith('own-'))); Object.assign(this.ui, {view: 'today', day: null, src: null});
+        await this.refresh(); this.toast('Your plan is ready. Your check marks light the church’s window too.'); if (this.getBoundingClientRect().top < 0) this.scrollIntoView();
+      }
     } catch (e) { console.warn(e); const m = e.message || 'Something went wrong. Please try again.'; if (this.ui.step) { this.ui.error = m; const t = TRACKS.map(x => this.root.getElementById('join-' + x.id)?.checked); this.draw(); if (f === 'join') TRACKS.forEach((x, i) => this.root.getElementById('join-' + x.id).checked = t[i]); } else this.toast(m); }
     finally { btn.disabled = false; }
   }
   async changed(t) {
     if (t.id === 'demo-day' && t.value) { this.store.setToday(t.value); Object.assign(this.ui, {day: null, month: null}); if (this.d) await this.refresh(); }
     else if (t.id === 'remind-at' && t.value) this.root.getElementById('gcal').href = this.calendar(t.value).google;
+    else if (t.id === 'own-file' && t.files[0]) {
+      const f = t.files[0]; t.value = '';
+      if (/\.(xlsx?|numbers|pdf|docx?|pages)$/i.test(f.name) || f.size > 500000) return this.toast('That kind of file can’t be opened here. Save the spreadsheet as CSV, or copy its rows and paste them into the box.');
+      this.ownFill(await f.text());
+    }
   }
 }
 if (!customElements.get('church-reading-plan')) customElements.define('church-reading-plan', ReadingPlan);

@@ -10,7 +10,7 @@ const g=await b.newPage(),errs=[],log=[];g.on('pageerror',e=>errs.push(e.message
 const U='00000000-0000-0000-0000-000000000001',O='00000000-0000-0000-0000-000000000002',user={id:U,email:'lead@x.org',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'};
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url'),exp=Math.floor(Date.now()/1000)+3600,jwt=`${b64({alg:'HS256',typ:'JWT'})}.${b64({sub:U,exp,role:'authenticated'})}.c2ln`;
 const n=new Date(),t=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
-let joined=false,failProgress=false;const done=new Set();
+let joined=false,failProgress=false,plan='church',own=[];const done=new Set();
 await g.setRequestInterception(true);
 const handler=q=>{const u=new URL(q.url());if(u.host!=='fake.supabase.co')return q.continue();
  const h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'},m=q.method(),send=(o,status=200)=>q.respond({status,headers:h,contentType:'application/json',body:o===undefined?'':JSON.stringify(o)});
@@ -19,7 +19,9 @@ const handler=q=>{const u=new URL(q.url());if(u.host!=='fake.supabase.co')return
  if(k==='otp')return send({});if(k==='verify')return body.token==='123456'?send({access_token:jwt,refresh_token:'r',token_type:'bearer',expires_in:3600,expires_at:exp,user}):send({code:403,error_code:'otp_expired',msg:'Token has expired or is invalid'},403);
  if(k==='user')return send(user);
  if(k==='join_church'){joined=true;return send(undefined,204)}
- if(k==='members')return send(joined?[{id:U,name:'Lead',tracks:['ot','nt']}]:[]);
+ if(k==='members'){if(m==='PATCH'){plan=body.plan||plan;return send(undefined,204)}return send(joined?[{id:U,name:'Lead',tracks:['ot','nt'],plan}]:[])}
+ if(k==='own_days')return send(own.map(({day,reading})=>({day,reading})));
+ if(k==='save_own_plan'){own=body.p_days;plan='own';return send(undefined,204)}
  if(k==='plan_days')return send([{day:t,ot:'Genesis 1-3',ps:'Psalm 1',nt:'John 3',note:''}]);
  if(k==='intros')return send(u.searchParams.get('book')==='eq.Welcome'?{body:'Welcome letter text'}:null);
  if(k==='church_progress')return send({members:2,readers:{ot:1,ps:1,nt:2},perDay:{[t]:{nt:1}}});
@@ -39,6 +41,12 @@ failProgress=true;await click('.mark.on');await g.waitForFunction(()=>document.q
 await click('#letter summary');await has('Welcome letter text');
 await click('[data-v=together]');await has('people reading along');assert(!(await txt()).includes('Lead ('));
 await click('[data-v=helps]');await has('Blue Letter Bible');
+failProgress=false;await click('[data-a=view][data-v=me]');await click('[data-a=view][data-v=myplan]');await has('Your plan shows here');   // a plan of one's own
+await g.evaluate(t=>{const x=document.querySelector('church-reading-plan').shadowRoot.getElementById('own-text');x.value=t+': Ruth 1-4\nGenesis 1';x.dispatchEvent(new Event('input',{bubbles:true}))},t);await has('2 days');await click('form[data-f=own] .btn');await has('Ruth 1-4');
+assert.deepEqual(log.find(l=>l[1].includes('save_own_plan'))[2].p_days[0],{day:t,reading:'Ruth 1-4',chapters:4});
+await click('.mark');await g.waitForFunction(()=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.toast').textContent.includes('finishes Ruth'));assert(done.has(t+'|own'),'own mark saved');
+assert(log.filter(l=>l[1].includes('/progress')&&l[0]==='GET').at(-1)[1].includes('track=eq.own'),'only own marks fetched');
+await click('[data-a=view][data-v=me]');await click('[data-a=plan-church]');await has('John 3');assert.equal(plan,'church');
 assert(!(await txt()).includes('Pretend today'));
 const g2=await(await b.createBrowserContext()).newPage();g2.on('pageerror',e=>errs.push(e.message));await g2.setRequestInterception(true);g2.on('request',handler);joined=false;   // old links with ?invite= still work
 const sel2=s=>g2.waitForSelector('pierce/'+s,{timeout:8000}),click2=async s=>(await sel2(s)).evaluate(x=>x.click()),has2=s=>g2.waitForFunction(s=>document.querySelector('church-reading-plan').shadowRoot.querySelector('.app').innerText.includes(s),{timeout:8000},s);
