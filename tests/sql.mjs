@@ -25,7 +25,19 @@ await no('ann',"insert into progress(member_id,day,track) values($1,'2027-01-05'
 is((await as('lead','select * from progress')).rows.length,0);
 await as('ann',"insert into progress(day,track) values('2027-01-04','ot'),('2027-01-05','ps'),('2030-01-01','nt')");   // not her column, not in the plan, not a plan day: none may count
 await no('ann',"insert into progress(day,track) values('2027-01-04','xx')");
-const c=(await as('lead','select church_progress() c')).rows[0].c; is(c,{members:2,perDay:{'2027-01-04':{nt:1}},readers:{ot:1,ps:2,nt:2}});
+const c=(await as('lead','select church_progress() c')).rows[0].c; is(c,{members:2,perDay:{'2027-01-04':{nt:1}},readers:{ot:1,ps:2,nt:2},own:{chapters:0,perDay:{}}});
+// A plan of one's own: private, replaced whole, and its days light the church's panes (a weekend day lights the Friday or Monday before it).
+await no('ann',"insert into own_days(member_id,day,reading) values($1,'2027-01-04','John 1')",[U.ann]); await no('out',`select save_own_plan('[{"day":"2027-01-04","reading":"John 1"}]')`);
+await no('ann',"select save_own_plan('[]')"); await no('ann',`select save_own_plan('[{"day":"2027-01-04","reading":""}]')`);
+await as('ann',`select save_own_plan('[{"day":"2027-01-01","reading":"Ruth 1-4","chapters":4}]')`);
+await as('ann',`select save_own_plan('[{"day":"2027-01-04","reading":"John 1-2","chapters":2},{"day":"2027-01-09","reading":"John 3"},{"day":"2027-01-20","reading":"John 4"}]')`);   // replaces the first
+is((await as('ann','select day::text,reading,chapters from own_days order by day')).rows.map(r=>r.reading),['John 1-2','John 3','John 4']); is((await as('lead','select * from own_days')).rows.length,0);
+is((await as('ann','select plan from members')).rows,[{plan:'own'}]);
+await as('ann',"insert into progress(day,track) values('2027-01-04','own'),('2027-01-09','own'),('2027-01-06','own')");   // the last is not a day of her plan
+is((await as('lead','select church_progress() c')).rows[0].c,{members:2,perDay:{},readers:{ot:1,ps:1,nt:1},own:{chapters:3,perDay:{'2027-01-04':[1,1],'2027-01-05':[1,1]}}});
+await as('ann',"update members set plan='church' where id=$1",[U.ann]); await no('ann',"update members set plan='mine' where id=$1",[U.ann]);
+is((await as('lead','select church_progress() c')).rows[0].c,c);   // back on the church's plan, her old marks count again and her own don't
+await as('ann',"update members set plan='own' where id=$1",[U.ann]); await as('ann',"update members set plan='church' where id=$1",[U.ann]);
 await no('out','select church_progress()');
 is((await as('ann',"update members set name='Z' where id=$1 returning 1",[U.lead])).rows.length,0);
 await as('ann',"update members set name='Anna' where id=$1",[U.ann]); await no('ann',"update members set tracks='{}' where id=$1",[U.ann]); await as('ann',"update members set tracks='{nt}' where id=$1",[U.ann]);
@@ -40,6 +52,42 @@ const shape=async d=>JSON.stringify((await d.query(`select (select json_agg(x or
  (select json_agg(x order by x) from (select table_name||'.'||column_name||':'||grantee||':'||privilege_type x from information_schema.column_privileges where table_schema='public' and grantee='authenticated') q) colgrants`)).rows[0]);
 const old=await fresh();await old.exec(execSync('git show 774090a:supabase/setup.sql',{cwd:new URL('..',import.meta.url)}).toString());
 await old.exec(`insert into auth.users values('${U.lead}','a@x.org',now()); insert into members(id,name,role) values('${U.lead}','Lead','leader'); insert into intros(book,body) values('Welcome','Hi'),('Genesis','draft')`);
-await old.exec(file('2026-12-simplify.sql'));await old.exec(file('2026-12-no-invite.sql'));
+await old.exec(file('2026-12-simplify.sql'));await old.exec(file('2026-12-no-invite.sql'));await old.exec(file('2026-12-own-plan.sql'));
 is(await shape(old),await shape(db)); is((await old.query('select book,reviewed from intros')).rows,[{book:'Welcome',reviewed:true}]);
+// The Planning Center add-on: readers wait once, are never handed out twice, and nobody signed in can reach any of it.
+await db.exec(`create schema vault; create table vault.decrypted_secrets(name text, decrypted_secret text); insert into vault.decrypted_secrets values('planning_center_key','k1')`);
+await db.exec(file('planning-center.sql')); await db.exec(file('planning-center.sql'));   // safe to run again
+for(const u of['ann','anon'])for(const q of['select * from planning_center',"select * from planning_center_take()","select planning_center_key_ok('k1')"])await no(u,q);
+is((await as('svc',"select planning_center_key_ok('k1') a, planning_center_key_ok('') b, planning_center_key_ok('k2') c")).rows,[{a:true,b:false,c:false}]);
+is((await as('svc','select name,email from planning_center_take(10,true) order by name')).rows,[{name:'Anna',email:'ann@x.org'},{name:'Lead',email:'lead@x.org'}]);
+const took=(await as('svc','select * from planning_center_take(10)')).rows; is(took.length,2); is((await as('svc','select * from planning_center_take(10)')).rows.length,0);
+await as('svc',"select planning_center_done($1,'p1','matched')",[U.ann]); await as('svc',"select planning_center_done($1,null,null,'oops')",[U.lead]);
+is((await as('svc','select name from planning_center_take(10)')).rows.map(r=>r.name),['Lead']);   // the failed one goes again; the done one doesn't
+is((await db.query('select how,person_id,synced_at is not null done from planning_center where member_id=$1',[U.ann])).rows,[{how:'matched',person_id:'p1',done:true}]);
+// The private report: right numbers, the app's book names, and nobody signed in can reach it.
+await db.exec(`alter table auth.users add column created_at timestamptz default now()`);
+await db.exec(file('report.sql')); await db.exec(file('report.sql'));   // safe to run again
+await db.exec(`create or replace function report.today() returns date language sql stable as $$ select date '2027-01-05' $$;
+ insert into progress(member_id,day,track) select '${U.ann}',day,'nt' from plan_days where nt like 'Matthew%' on conflict do nothing`);
+for(const u of['ann','anon'])for(const v of['readers','summary','not_joined'])await no(u,'select * from report.'+v);
+is((await db.query('select "Name","Checked off","Due so far","Behind","Books finished" from report.readers order by 1')).rows,
+  [{Name:'Anna','Checked off':28,'Due so far':3,Behind:0,'Books finished':1},{Name:'Lead','Checked off':0,'Due so far':9,Behind:6,'Books finished':0}]);
+is((await db.query('select "Book","Finished" from report.books where "Book"=\'Matthew\'')).rows,[{Book:'Matthew',Finished:1}]);
+is((await db.query('select "Email" from report.not_joined')).rows,[{Email:'out@x.org'}]);
+is((await db.query("select report.book_of('1 Samuel 31') a, report.book_of('Psalm 119:1-24') b, report.book_of('Jude') c")).rows,[{a:'1 Samuel',b:'Psalms',c:'Jude'}]);
+// The report page: only people it was shared with get it, and they can share it on.
+await db.exec(`insert into report.viewers(email) values('lead@x.org')`);
+for(const u of['ann','anon','out'])for(const q of['select reading_report()',"select report_share('ann@x.org')","select report_unshare('lead@x.org')"])await no(u,q);
+const rep=(await as('lead','select reading_report() r')).rows[0].r; is([rep.readers.length,rep.viewers,rep.summary[0]],[2,['lead@x.org'],{Total:'Readers',Count:'2'}]);
+await as('lead',"select report_share('  Out@X.org ')"); await no('lead',"select report_share('not an email')"); await no('lead',"select report_unshare('lead@x.org')");
+is((await as('out','select reading_report() r')).rows[0].r.viewers,['lead@x.org','out@x.org']);   // shared, so now it opens for them
+is((await db.query('select "Email" from report.not_joined')).rows,[]);                              // and they're not counted as someone who never joined
+await as('out',"select report_unshare('lead@x.org')"); await no('lead','select reading_report()');
+// Someone on a plan of their own is counted by their own days and marks, and not in the church's books.
+await db.exec(`update members set plan='own' where id='${U.ann}'`);
+is((await db.query('select "Reading","Checked off","Due so far","Behind" from report.readers where "Name"=\'Anna\'')).rows,[{Reading:'Their own plan','Checked off':2,'Due so far':1,Behind:0}]);
+is((await db.query('select "Reading","Latest checked off" from report.progress where "Name"=\'Anna\'')).rows,[{Reading:'Their own plan','Latest checked off':'John 3 (Jan 9)'}]);
+is((await db.query('select "Book","Reading it","Finished" from report.books where "Book"=\'Matthew\'')).rows,[{Book:'Matthew','Reading it':1,Finished:0}]);
+is((await db.query(`select "Count" from report.summary where "Total" in ('Following a plan of their own','Reading the New Testament') order by 1`)).rows.map(r=>r.Count),['1','1']);
+await db.exec(`update members set plan='church' where id='${U.ann}'`);
 console.log('SQL: '+n+' checks passed');

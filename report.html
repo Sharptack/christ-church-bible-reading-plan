@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reading plan report</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">
+<!--
+  The church's private report: who is reading and what they have read.
+  Anyone can open this page, but the database only sends the report to the people it was shared with
+  (report.viewers, see supabase/report.sql). Everyone else sees a sign-in box and nothing more.
+-->
+<style>
+:root{--deep:#482f5e;--bg:#fff;--ink:#2f2e2e;--soft:#646464;--line:#e2ddd0;--tint:#f3edf6;--serif:'Palatino Linotype',Palatino,'Libre Baskerville',Georgia,serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 'Open Sans',system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:36px}main>*{min-width:0}a{color:var(--deep)}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.15;color:var(--deep)}h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}
+.kicker{font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.soft{color:var(--soft)}.small{font-size:14px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+button,.btn{font:600 15px/1 'Open Sans',sans-serif;min-height:44px;padding:0 18px;border-radius:4px;border:1.5px solid var(--deep);background:var(--deep);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.plain,.btn.plain{background:transparent;color:var(--deep)}button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f4c95d;outline-offset:2px}
+input{font:inherit;min-height:44px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:4px;width:100%}
+label{display:grid;gap:6px;font-weight:600}
+form{display:grid;gap:14px}
+.card{max-width:440px;background:var(--tint);border-radius:8px;padding:24px;display:grid;gap:16px}
+.err{color:#a3261d;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:2px;align-content:start}
+.tile b{font:400 30px/1.1 var(--serif);color:var(--deep)}.tile span{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{font-size:13px;font-weight:700;color:var(--soft);background:#faf8f4;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child>td{border-bottom:0}
+tbody tr.more td{background:#fbf9fc;white-space:normal;padding:4px 12px 14px 36px}
+.more table{font-size:14px}.more th{background:transparent}
+.who{background:none;border:0;color:var(--deep);padding:0;min-height:0;font:600 15px/1.4 'Open Sans',sans-serif;text-align:left;display:inline-flex;gap:8px}
+.who::before{content:'+';width:12px}.who[aria-expanded=true]::before{content:'–'}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.tools input{max-width:280px}
+.chart{position:relative;border:1px solid var(--line);border-radius:8px;padding:16px 16px 8px}
+.chart svg{display:block;width:100%;height:220px;overflow:visible}
+.chart .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:#2f2e2e;color:#fff;font-size:13px;padding:6px 10px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-110%);display:none}
+.share{display:grid;gap:16px;max-width:640px}
+.people{list-style:none;padding:0;border:1px solid var(--line);border-radius:8px}
+.people li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.people li:last-child{border-bottom:0}
+.people li button{min-height:36px;padding:0 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input{flex:1;min-width:220px}
+.sent{background:var(--tint);border-radius:8px;padding:16px;display:grid;gap:10px}
+footer{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){h1{font-size:28px}main{padding:20px 14px 48px;gap:30px}}
+</style>
+</head>
+<body>
+<main id="app"><p class="soft">Loading…</p></main>
+<script type="module">
+const SUPABASE_URL = 'https://hgcamlffnlldilhpizqb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_GtSfpxiRk7MNiJxsWwlPAA_F2-SsSde';   // the publishable key, meant to be public
+const PLAN = 'One Story 2027';
+const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
+// The same storage key as the reading plan, so someone signed in to it on this site is signed in here too.
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {auth: {persistSession: true, autoRefreshToken: true, storageKey: 'reading-plan-auth'}});
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = n => Number(n).toLocaleString('en-US');
+const link = location.origin + location.pathname;
+const ui = {step: 'email', email: sessionStorage.getItem('report-email') || '', error: '', data: null, open: new Set(), find: '', sent: ''};
+const ok = async q => { const {data, error} = await q; if (error) throw error; return data; };
+
+async function start() {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) return draw();
+  ui.me = session.user.email.toLowerCase();
+  await load();
+}
+async function load() {
+  try { ui.data = await ok(sb.rpc('reading_report')); ui.error = ''; ui.loaded = new Date(); }
+  catch (e) { ui.data = null; ui.error = /not been shared/.test(e.message) ? 'not shared' : e.message; }
+  draw();
+}
+
+function draw() {
+  if (!ui.me) return signIn();
+  if (!ui.data) return app.innerHTML = `<header><div><p class="kicker">${PLAN}</p><h1>Reading report</h1></div></header>
+    <div class="card">${ui.error === 'not shared'
+      ? `<p>This report hasn’t been shared with <b>${esc(ui.me)}</b>.</p><p class="soft">Ask the person who sent you the link to share it with this email address, then refresh.</p>`
+      : `<p class="err">${esc(ui.error)}</p>`}
+      <div class="row"><button data-a="refresh">Refresh</button><button class="plain" data-a="out">Sign in with a different email</button></div></div>`;
+  report();
+}
+
+function signIn() {
+  const err = ui.error ? `<p class="err">${esc(ui.error)}</p>` : '';
+  app.innerHTML = `<header><div><p class="kicker">${PLAN}</p><h1>Reading report</h1></div></header>
+    <div class="card">${ui.step === 'email'
+      ? `<p>Sign in with your email. We’ll send you a code, the same way the reading plan does.</p>
+         <form data-f="email"><label>Your email<input id="email" type="email" autocomplete="email" inputmode="email" required value="${esc(ui.email)}"></label>${err}<button>Send me a code</button></form>`
+      : `<p>We sent a code to <b>${esc(ui.email)}</b>. It can take a minute to arrive.</p>
+         <form data-f="code"><label>The code from the email<input id="code" inputmode="numeric" autocomplete="one-time-code" required></label>${err}<button>Sign in</button></form>
+         <button class="plain" data-a="restart">Use a different email</button>`}</div>`;
+  app.querySelector('input')?.focus();
+}
+
+function report() {
+  const d = ui.data, find = ui.find.trim().toLowerCase();
+  const readers = d.readers.filter(r => !find || (r.Name + ' ' + r.Email).toLowerCase().includes(find));
+  const byName = Object.groupBy ? Object.groupBy(d.progress, p => p.Name) : d.progress.reduce((m, p) => ((m[p.Name] ||= []).push(p), m), {});
+  const cols = ['Reading', 'Joined', 'Checked off', 'Due so far', 'Caught up', 'Behind', 'Books finished', 'Last checked off', 'Read up to'];
+  const isNum = c => ['Checked off', 'Due so far', 'Caught up', 'Behind', 'Books finished'].includes(c);
+  app.innerHTML = `
+  <header><div><p class="kicker">${PLAN}</p><h1>Reading report</h1>
+    <p class="soft small">Private: only the people under “Who can see this” can open it. Updated ${ui.loaded.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'})}.</p></div>
+    <button class="plain" data-a="refresh">Refresh</button></header>
+
+  <section><h2>At a glance</h2><div class="tiles">${d.summary.map(s => `<div class="tile"><b>${esc(/^\d+$/.test(s.Count) ? num(s.Count) : s.Count)}</b><span>${esc(s.Total)}</span></div>`).join('')}</div></section>
+
+  <section><h2>People reading each day</h2><p class="soft small" style="margin:-6px 0 12px">The last 60 days. Point at a day to see it.</p>${chart(d.daily)}</section>
+
+  <section><h2>Readers</h2>
+    <div class="tools"><input id="find" type="search" placeholder="Find a name or email" value="${esc(ui.find)}" aria-label="Find a name or email"><span class="soft small">${readers.length} of ${d.readers.length}. Tap a name to see what they’ve read.</span></div>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Email</th>${cols.map(c => `<th class="${isNum(c) ? 'n' : ''}">${c}</th>`).join('')}</tr></thead><tbody>
+    ${readers.map(r => { const open = ui.open.has(r.Name); return `<tr><td><button class="who" data-who="${esc(r.Name)}" aria-expanded="${open}">${esc(r.Name)}</button></td><td><a href="mailto:${esc(r.Email)}">${esc(r.Email)}</a></td>${cols.map(c => `<td class="${isNum(c) ? 'n' : ''}">${esc(r[c] ?? '–')}</td>`).join('')}</tr>
+      ${open ? `<tr class="more"><td colspan="${cols.length + 2}"><table><thead><tr><th>Reading</th><th class="n">Checked off</th><th class="n">Due so far</th><th class="n">Behind</th><th>Latest checked off</th><th>First not checked off</th></tr></thead><tbody>
+        ${(byName[r.Name] || []).map(p => `<tr><td>${esc(p.Reading)}</td><td class="n">${num(p['Checked off'])}</td><td class="n">${num(p['Due so far'])}</td><td class="n">${num(p.Behind)}</td><td>${esc(p['Latest checked off'])}</td><td>${esc(p['First not checked off'])}</td></tr>`).join('')}</tbody></table></td></tr>` : ''}`; }).join('')}
+    </tbody></table></div></section>
+
+  <section><h2>Books so far</h2>${d.books.length ? `<div class="scroll"><table><thead><tr><th>Book</th><th>Starts</th><th class="n">Reading it</th><th class="n">Finished</th></tr></thead><tbody>
+    ${d.books.map(b => `<tr><td>${esc(b.Book)}</td><td>${esc(b.Starts)}</td><td class="n">${num(b['Reading it'])}</td><td class="n">${num(b.Finished)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="soft">The first books start on Jan 1.</p>'}</section>
+
+  <section><h2>Got a code but never finished joining</h2>${d.not_joined.length ? `<p class="soft small" style="margin:-6px 0 12px">They signed in once but never gave their name, so they aren’t reading yet.</p><ul class="people">${d.not_joined.map(p => `<li><a href="mailto:${esc(p.Email)}">${esc(p.Email)}</a><span class="soft small">First signed in ${esc(p['First signed in'])}</span></li>`).join('')}</ul>` : '<p class="soft">Nobody. Everyone who signed in has joined.</p>'}</section>
+
+  <section class="share"><h2>Who can see this</h2>
+    <ul class="people">${d.viewers.map(v => `<li><span>${esc(v)}${v === ui.me ? ' <span class="soft small">(you)</span>' : ''}</span>${v === ui.me ? '' : `<button class="plain" data-unshare="${esc(v)}">Stop sharing</button>`}</li>`).join('')}</ul>
+    <form data-f="share"><label>Share this report with<div class="row"><input id="share" type="email" inputmode="email" placeholder="pastor@example.org" required><button>Share the report</button></div></label>${ui.shareError ? `<p class="err">${esc(ui.shareError)}</p>` : ''}</form>
+    ${ui.sent ? `<div class="sent"><p><b>${esc(ui.sent)}</b> can see the report now. Send them the link; they sign in with that email.</p>
+      <div class="row"><a class="btn" href="mailto:${esc(ui.sent)}?subject=${encodeURIComponent(PLAN + ' reading report')}&body=${encodeURIComponent(`Here is the reading plan report: ${link}\n\nSign in with this email address (${ui.sent}). It sends you a code, the same way the reading plan does.`)}">Email them the link</a><button class="plain" data-a="copy">Copy the link</button></div></div>` : ''}
+  </section>
+
+  <footer><span class="soft small">Signed in as ${esc(ui.me)}</span><button class="plain" data-a="out">Sign out</button></footer>`;
+}
+
+// One series, one bar per day. Point at a bar for its numbers.
+function chart(days) {
+  const W = Math.max(300, Math.min(1060, app.clientWidth - 34)), H = 220, L = 34, B = 26, n = days.length, max = Math.max(1, ...days.map(x => x['People reading']));
+  const step = Math.max(1, Math.ceil(max / 4)), top = step * Math.ceil(max / step), bw = (W - L) / n, y = v => (H - B) * (1 - v / top);
+  const label = s => new Date(s + 'T12:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+  const ticks = []; for (let v = 0; v <= top; v += step) ticks.push(v);
+  const empty = days.every(x => !x['Readings checked off']);
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="People who checked off a reading each day, last 60 days">
+    ${ticks.map(v => `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#eee9df' : '#bdb6a6'}" stroke-width="1" vector-effect="non-scaling-stroke"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#646464">${v}</text>`).join('')}
+    ${days.map((x, i) => { const v = x['People reading'], h = (H - B) - y(v); return `<g data-i="${i}"><rect x="${L + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>${v ? `<rect x="${L + i * bw + 1}" y="${y(v)}" width="${Math.max(1, bw - 2)}" height="${h}" rx="2" fill="#482f5e"/>` : ''}</g>`; }).join('')}
+    ${[0, Math.floor(n / 2), n - 1].map(i => `<text x="${L + (i + .5) * bw}" y="${H - 6}" text-anchor="middle" font-size="12" fill="#646464">${label(days[i].Day)}</text>`).join('')}
+  </svg>${empty ? '<div class="empty">No check marks yet. The plan starts Jan 1.</div>' : ''}<div class="tip"></div></div>`;
+}
+
+app.addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target.dataset.f, btn = e.target.querySelector('button'); btn.disabled = true; ui.error = '';
+  try {
+    if (f === 'email') { ui.email = app.querySelector('#email').value.trim(); await ok(sb.auth.signInWithOtp({email: ui.email})); sessionStorage.setItem('report-email', ui.email); ui.step = 'code'; return draw(); }
+    if (f === 'code') { const r = await ok(sb.auth.verifyOtp({email: ui.email, token: app.querySelector('#code').value.replace(/\s/g, ''), type: 'email'})); ui.me = r.user.email.toLowerCase(); sessionStorage.removeItem('report-email'); return load(); }
+    if (f === 'share') { const email = app.querySelector('#share').value.trim().toLowerCase(); ui.shareError = ''; await ok(sb.rpc('report_share', {p_email: email})); ui.sent = email; return load(); }
+  } catch (err) {
+    const m = err.message || String(err);
+    if (f === 'share') ui.shareError = m; else ui.error = /expired|invalid/i.test(m) ? 'That code didn’t work. Check it, or send a new one.' : m;
+    draw();
+  }
+});
+app.addEventListener('click', async e => {
+  const t = e.target.closest('[data-a],[data-who],[data-unshare]'); if (!t) return;
+  if (t.dataset.who) { const w = t.dataset.who; ui.open.has(w) ? ui.open.delete(w) : ui.open.add(w); return draw(); }
+  if (t.dataset.unshare) { if (!confirm(`Stop sharing the report with ${t.dataset.unshare}?`)) return; try { await ok(sb.rpc('report_unshare', {p_email: t.dataset.unshare})); if (ui.sent === t.dataset.unshare) ui.sent = ''; } catch (err) { ui.shareError = err.message; } return load(); }
+  const a = t.dataset.a;
+  if (a === 'refresh') { t.disabled = true; return load(); }
+  if (a === 'restart') { ui.step = 'email'; ui.error = ''; return draw(); }
+  if (a === 'copy') { try { await navigator.clipboard.writeText(link); t.textContent = 'Copied'; } catch { prompt('Copy this link:', link); } return; }
+  if (a === 'out') { await sb.auth.signOut({scope: 'local'}); Object.assign(ui, {me: null, data: null, step: 'email', error: '', sent: ''}); return draw(); }
+});
+app.addEventListener('input', e => {
+  if (e.target.id !== 'find') return;
+  ui.find = e.target.value; const pos = e.target.selectionStart; draw();
+  const f = app.querySelector('#find'); f.focus(); f.setSelectionRange(pos, pos);
+});
+app.addEventListener('pointermove', e => {
+  const g = e.target.closest?.('.chart g[data-i]'), chartEl = e.target.closest?.('.chart'), tip = chartEl?.querySelector('.tip');
+  app.querySelectorAll('.tip').forEach(x => { if (x !== tip) x.style.display = 'none'; });
+  if (!tip) return; if (!g) return tip.style.display = 'none';
+  const x = ui.data.daily[+g.dataset.i], box = chartEl.getBoundingClientRect();
+  tip.innerHTML = `<b>${new Date(x.Day + 'T12:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})}</b><br>${x['People reading']} ${x['People reading'] === 1 ? 'person' : 'people'}, ${x['Readings checked off']} ${x['Readings checked off'] === 1 ? 'reading' : 'readings'}`;
+  Object.assign(tip.style, {display: 'block', left: (e.clientX - box.left) + 'px', top: (e.clientY - box.top) + 'px'});
+});
+
+let wide = innerWidth; addEventListener('resize', () => { if (ui.data && Math.abs(innerWidth - wide) > 40) { wide = innerWidth; const f = document.activeElement?.id; draw(); if (f) app.querySelector('#' + f)?.focus(); } });
+start().catch(e => { app.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

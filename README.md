@@ -10,7 +10,7 @@ A web page where people sign in with their email, check off the year's readings 
 | `reading-plan.js` | The whole app. This is the one file the church website needs. |
 | `content/` | The 2027 plan and the welcome letter |
 | `demo-data.js` | The same content, packaged for the demo |
-| `supabase/` | Database setup. `2026-12-simplify.sql` and `2026-12-no-invite.sql` were one-time changes to the live project. |
+| `supabase/` | Database setup. `2026-12-simplify.sql`, `2026-12-no-invite.sql` and `2026-12-own-plan.sql` were one-time changes to the live project. `planning-center*.sql` and `functions/` send readers to Planning Center. |
 | `manifest.webmanifest`, `icons/` | What a phone needs to keep it on the home screen as an app |
 | `tools/`, `tests/` | For whoever maintains the code |
 
@@ -38,6 +38,12 @@ The database is ready and holds the 2027 plan. Sign-in codes go out by email, an
 
 Anyone with an email address. They get a code by email, enter it, then give their name and choose their readings. There is no invite code. People only ever see their own check marks and the church's totals, never anyone else's name or progress, so a stranger joining does no harm. Old links ending in `?invite=...` still work.
 
+## Reading a plan of their own
+
+Someone who doesn't want to follow the church's plan can tap their name, then **Make my own plan**. They can start from the church's plan and change any line, choose books and a number of chapters a day, or paste or open a plan they already have (a spreadsheet saved as CSV, or text with one day on each line). Once saved, the Today and Plan pages follow their plan instead, and **Follow One Story 2027 instead** takes them back. Check marks are kept for both, by date.
+
+Their reading still counts for the church. Each day they read lights the church window's pane for that day, or for the plan day before it when it falls on a weekend, and its chapters count in "chapters read together". Days outside the church's year count for them only. A plan can have up to 400 days. Their plan is kept in the `own_days` table, and nobody else can see it.
+
 ## On people's phones
 
 People can save the reading plan to their phone's home screen, and it then opens like an app. Apple lets no website add itself to an iPhone's home screen, so on phones the page shows a "Show me how" button with pictures of each step for that phone and browser. It appears on the sign-in screen, so people add it first and only sign in once, and on the Today page until the person hides it. On Android it is a one-tap "Add to home screen" button where Chrome offers it. The steps are also under the person's name.
@@ -52,6 +58,24 @@ On iPhone, the home-screen app keeps its own sign-in, so someone already signed 
 ## Church Center
 
 To put a "Talk about it" link on the Today page, add `church-center-url="https://...churchcenter.com/..."` to the tag in `index.html` (or set `churchCenterUrl` at the top of `reading-plan.js`). Without it, the link is hidden.
+
+## The email list in Planning Center
+
+Every reader is put on a List in Planning Center People, so the church can email them from there. Moments after someone joins, the `planning-center` function in Supabase looks them up in Planning Center by email. If they're found, it checks **One Story 2027** on their **Reading plan** field. If not, it adds them as a new person with their name and email, then checks the box. The List **One Story 2027 readers** holds everyone with that box checked. Anything that fails is tried again overnight, up to five times.
+
+- Who was matched or added, and any errors, are in Supabase under **Table Editor > planning_center**. To check a new person for a duplicate profile, look up those marked `added`.
+- In Planning Center: the field is a Checkboxes field named `Reading plan`, and the List's rule is "Reading plan includes One Story 2027". The function needs the secrets `PCO_APP_ID` and `PCO_SECRET` (a personal access token from https://api.planningcenteronline.com/personal_access_tokens) under **Edge Functions > Secrets**.
+- To see what it would do without changing anything, run `select public.planning_center_run(true)` in the SQL Editor, then `select content from net._http_response order by id desc limit 1`.
+- Next year: add the secrets `PCO_OPTION` = `One Story 2028` and `PCO_LIST` = `One Story 2028 readers`, and make that List.
+- Setup files: `supabase/planning-center.sql`, then `supabase/planning-center-schedule.sql`; the function is `supabase/functions/planning-center/index.ts`.
+
+## Who is reading (private)
+
+Open https://christchurch-reading-plan.netlify.app/report.html and sign in with your email (the same code as the reading plan). It shows each reader with their email, what they're reading, how many readings they've checked off, how far behind they are, and when they last checked something off. Tap a name to see the latest passage they checked in each reading. It also has a chart of people reading each day, how many have finished each book, and who got a sign-in code but never joined.
+
+- **Sharing it:** at the bottom, under **Who can see this**, type someone's email and press **Share the report**, then send them the link. **Stop sharing** takes them off. Anyone not on that list who opens the page sees only a sign-in box, and then "This report hasn't been shared with you". The database checks the list, so the page itself holds no names.
+- **In Supabase:** the same numbers are in **SQL Editor > Notebooks > Reading plan report** (press **Run all**), visible to anyone on the Supabase team, and under **Table Editor** with the schema switched to `report`. The list of who can see the page is `report.viewers`.
+- Setup file: `supabase/report.sql` (run it again after changing it). "Today" is Central time; change `report.today()` there if needed.
 
 ## The welcome letter
 
